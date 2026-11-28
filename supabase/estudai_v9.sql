@@ -1,0 +1,7 @@
+-- EstudAÍ v9 (já aplicado no Supabase como migração "estudai_v9_pin_professor"):
+-- só quem tem PIN de professor entra no modo professor e cria turma.
+-- Tabela estudai_pins (pin, professor, escola, ativo, ultimo_uso); estudai_turmas.pin_id.
+-- estudai_turma_criar agora é (p_nome, p_escola, p_pin) e recusa PIN inválido ou desativado.
+-- Funções: estudai_pin_validar(p_pin); administração (código de administrador, só o hash em
+-- estudai_config 'admin_hash'): estudai_admin_pins, estudai_admin_pin_criar, estudai_admin_pin_ativo.
+-- No app: endereço com ?admin abre a tela de administração dos PINs.

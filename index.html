@@ -1415,9 +1415,10 @@ function abrirEntrarTurma(codigoInicial = "") {
 }
 
 function abrirCriarTurma() {
+  if (!temPin()) { pedirPin(() => { if (!ehProfessor()) trocarPerfil("professor"); else abrirCriarTurma(); }); return; }
   abrirModal(`
     <div class="topo"><b>Criar turma</b><button class="fechar" data-fechar>✕</button></div>
-    <p class="pequeno" style="margin-top:0">Para o professor ou o representante. Você tira foto do quadro uma vez e toda a turma recebe as provas e trabalhos.</p>
+    <p class="pequeno" style="margin-top:0">Você tira foto do quadro uma vez e toda a turma recebe as provas e trabalhos, as notas e os recados.</p>
     <label class="campo">Nome da turma</label>
     <input type="text" id="ctNome" maxlength="60" placeholder="Ex.: 8º ano A">
     <label class="campo">Escola (opcional)</label>
@@ -1429,7 +1430,7 @@ function abrirCriarTurma() {
     if (!nome) { toast("Dê um nome para a turma."); return; }
     $("#ctIr").disabled = true;
     try {
-      const r = await rpc("estudai_turma_criar", { p_nome: nome, p_escola: $("#ctEscola").value.trim() });
+      const r = await rpc("estudai_turma_criar", { p_nome: nome, p_escola: $("#ctEscola").value.trim(), p_pin: estado.prof ? estado.prof.pin : "" });
       estado.turma = { codigo: r.codigo, nome: r.nome, segredo: r.segredo };
       if (ehProfessor()) { turmasProf().push({ ...estado.turma }); estado.turmaProfAtiva = r.codigo; }
       estado.boasVindas = true;
@@ -1616,7 +1617,7 @@ function abrirConta() {
 
     <div class="card">
       <b>Usando como ${ehProfessor() ? "professor" : "aluno"}</b>
-      <p class="pequeno" style="margin:4px 0 8px">${ehProfessor() ? "Você vê suas turmas, lança notas e manda recados." : "Professores lançam notas e mandam recados para a turma."}</p>
+      <p class="pequeno" style="margin:4px 0 8px">${ehProfessor() ? (temPin() ? `${esc(estado.prof.nome)} · PIN ${esc(pinBonito(estado.prof.pin))}` : "Falta digitar o PIN de professor.") : "Professores entram com o PIN que recebem da administração do app."}</p>
       <button class="mini roxo" id="cfModo">${ehProfessor() ? "Usar como aluno" : "Sou professor"}</button>
     </div>
     <div style="height:10px"></div>
@@ -1650,7 +1651,7 @@ function abrirConta() {
            ${t.segredo ? `<button class="botao primario" id="tuPainel" style="margin:6px 0 4px;min-height:44px;padding:10px">Ver resultados da turma</button>` : ""}
            <div class="acoes"><button class="mini roxo" id="tuShare">Convidar</button><button class="mini" id="tuSync">Atualizar</button><button class="mini" id="tuSair">Sair da turma</button></div>`
         : `<p class="pequeno" style="margin:4px 0 8px">Receba as provas e trabalhos que o professor ou o representante publicar.</p>
-           <div class="acoes"><button class="mini roxo" id="tuEntrar">Entrar com código</button><button class="mini" id="tuCriar">Sou professor / representante</button></div>`}
+           <div class="acoes"><button class="mini roxo" id="tuEntrar">Entrar com código</button><button class="mini" id="tuCriar">Sou professor</button></div>`}
     </div>
     <div style="height:10px"></div>
 
@@ -1676,7 +1677,7 @@ function abrirConta() {
   };
   if ($("#avDesligar")) $("#avDesligar").onclick = async () => { await desativarAvisos(); toast("Avisos desligados"); re(); };
   if ($("#tuEntrar")) $("#tuEntrar").onclick = () => abrirEntrarTurma();
-  if ($("#tuCriar")) $("#tuCriar").onclick = abrirCriarTurma;
+  if ($("#tuCriar")) $("#tuCriar").onclick = () => { fecharModal(); trocarPerfil("professor"); };
   if ($("#tuShare")) $("#tuShare").onclick = compartilharTurma;
   if ($("#tuPainel")) $("#tuPainel").onclick = abrirPainelTurma;
   if ($("#tuSync")) $("#tuSync").onclick = async () => { const n = await sincronizarTurma(false); toast(n ? `${n} ${n === 1 ? "atividade nova" : "atividades novas"}` : "Nada novo na turma"); };
@@ -3090,7 +3091,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "27";
+const VERSAO_APP = "28";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -3546,6 +3547,7 @@ const cacheProf = {}; // código da turma -> dados do servidor
 let buscandoProf = null;
 
 function trocarPerfil(p) {
+  if (p === "professor" && !temPin()) { pedirPin(() => trocarPerfil("professor")); return; }
   if (p === "professor") {
     if (!ehProfessor()) {
       estado.turmaAluno = estado.turma || null;
@@ -3611,6 +3613,18 @@ function seletorTurmas() {
 
 function renderProf() {
   const alvo = $("#conteudoProf"); if (!alvo) return;
+  if (!temPin()) {
+    alvo.innerHTML = `
+      <div class="hero">
+        <div class="titulo">Modo professor</div>
+        <p>Para criar turmas e lançar notas, digite o PIN de professor que você recebeu da administração do Estudaí.</p>
+        <button class="botao" id="pPin">Digitar meu PIN</button>
+      </div>
+      <button class="botao fantasma" id="pVoltarAluno" style="margin-top:10px">Usar como aluno</button>`;
+    $("#pPin").onclick = () => pedirPin(renderProf);
+    $("#pVoltarAluno").onclick = () => trocarPerfil("aluno");
+    return;
+  }
   const t = turmaProfAtiva();
   if (!t) {
     alvo.innerHTML = `
@@ -3639,6 +3653,99 @@ function renderProf() {
   $("#pNova").onclick = abrirCriarTurma;
   if ($("#pTentar")) $("#pTentar").onclick = () => carregarProf(true);
   if (d && d.alunos) ({ turma: ligarProfTurma, notas: ligarProfNotas, recados: ligarProfRecados })[abaProf](t, d);
+}
+
+/* ---------- PIN do professor (dado pela administração do app) ---------- */
+function pinLimpo(p) { return String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+function pinBonito(p) { const s = pinLimpo(p); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : s; }
+function temPin() { return !!(estado.prof && estado.prof.pin); }
+function pedirPin(depois) {
+  abrirModal(`
+    <div class="topo"><b>PIN do professor</b><button class="fechar" data-fechar>✕</button></div>
+    <p class="pequeno" style="margin-top:0">O modo professor é só para quem recebeu um PIN da administração do Estudaí. Com ele você cria turmas, lança notas e manda recados.</p>
+    <input type="text" id="pinCampo" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="font-size:22px;letter-spacing:3px;text-align:center">
+    <div style="height:12px"></div>
+    <button class="botao primario" id="pinIr">Entrar como professor</button>
+    <p class="pequeno">Não tem PIN? Peça para a coordenação da escola ou para a administração do app.</p>`);
+  $("#pinCampo").focus();
+  $("#pinCampo").oninput = (e) => { const l = pinLimpo(e.target.value).slice(0, 8); const v = l.length > 4 ? l.slice(0, 4) + "-" + l.slice(4) : l; if (v !== e.target.value) e.target.value = v; };
+  $("#pinIr").onclick = async () => {
+    const pin = pinLimpo($("#pinCampo").value);
+    if (pin.length !== 8) { toast("O PIN tem 8 letras e números."); return; }
+    if (!ONLINE_DE_VERDADE) { toast("O PIN só pode ser conferido com o app publicado.", 3500); return; }
+    $("#pinIr").disabled = true;
+    try {
+      const r = await rpc("estudai_pin_validar", { p_pin: pin });
+      if (!r || !r.ok) { toast("PIN não encontrado ou desativado. Confira as letras e números.", 3500); $("#pinIr").disabled = false; return; }
+      estado.prof = { pin, nome: r.professor, escola: r.escola || null };
+      salvar(); fecharModal();
+      toast(`Olá, ${String(r.professor).split(" ")[0]}! Modo professor liberado.`, 3000);
+      if (depois) depois();
+    } catch (e) { toast(e.message, 3500); $("#pinIr").disabled = false; }
+  };
+}
+// Ao abrir o app: confere se o PIN ainda vale (a administração pode desativar)
+async function conferirPin() {
+  if (!ehProfessor() || !temPin() || !ONLINE_DE_VERDADE || !navigator.onLine) return;
+  try {
+    const r = await rpc("estudai_pin_validar", { p_pin: estado.prof.pin });
+    if (r && r.ok === false) { estado.prof = null; salvar(); toast("Seu PIN de professor foi desativado. Fale com a administração.", 4500); renderProf(); }
+  } catch (e) {}
+}
+
+/* ---------- administração dos PINs (endereço do app com ?admin) ---------- */
+let adminCodigo = null; // fica só na memória desta aba: nunca vai para o backup
+async function abrirAdmin(lista) {
+  if (!adminCodigo || !lista) {
+    abrirModal(`
+      <div class="topo"><b>Administração</b><button class="fechar" data-fechar>✕</button></div>
+      <p class="pequeno" style="margin-top:0">Digite o código de administrador para criar e desativar os PINs dos professores.</p>
+      <input type="password" id="adCodigo" autocomplete="off" autocapitalize="characters" style="font-size:18px;letter-spacing:2px;text-align:center">
+      <div style="height:12px"></div>
+      <button class="botao primario" id="adIr">Entrar</button>`);
+    $("#adIr").onclick = async () => {
+      const c = pinLimpo($("#adCodigo").value); $("#adIr").disabled = true;
+      try { const l = await rpc("estudai_admin_pins", { p_admin: c }); adminCodigo = c; abrirAdmin(l); }
+      catch (e) { toast(e.message, 3500); $("#adIr").disabled = false; }
+    };
+    return;
+  }
+  abrirModal(`
+    <div class="topo"><b>PINs de professor</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="card">
+      <label class="campo" style="margin-top:0">Nome do professor</label><input type="text" id="adNome" maxlength="80">
+      <label class="campo">Escola (opcional)</label><input type="text" id="adEscola" maxlength="80">
+      <button class="botao primario" id="adCriar" style="margin-top:10px">Criar PIN</button>
+    </div>
+    ${lista.length ? lista.map((p) => `
+      <div class="card" style="margin-top:8px;${p.ativo ? "" : "opacity:.55"}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div><b>${esc(p.professor)}</b>${p.escola ? `<span class="pequeno"> · ${esc(p.escola)}</span>` : ""}
+            <div style="font-size:20px;font-weight:800;letter-spacing:2px;color:var(--roxo)">${esc(pinBonito(p.pin))}</div>
+            <div class="pequeno">${p.turmas} ${p.turmas === 1 ? "turma" : "turmas"} · ${p.ultimo_uso ? "usado em " + dataCurta(p.ultimo_uso) : "ainda não usado"}${p.ativo ? "" : " · desativado"}</div></div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${p.ativo ? `<button class="mini roxo" data-adenv="${p.id}">Enviar</button>` : ""}
+            <button class="mini" data-adat="${p.id}" data-v="${p.ativo ? 0 : 1}">${p.ativo ? "Desativar" : "Reativar"}</button>
+          </div>
+        </div>
+      </div>`).join("") : `<p class="pequeno">Nenhum PIN criado ainda.</p>`}`);
+  $("#adCriar").onclick = async () => {
+    const nome = $("#adNome").value.trim(); if (!nome) { toast("Escreva o nome do professor."); return; }
+    $("#adCriar").disabled = true;
+    try { abrirAdmin(await rpc("estudai_admin_pin_criar", { p_admin: adminCodigo, p_professor: nome, p_escola: $("#adEscola").value.trim() })); toast("PIN criado"); }
+    catch (e) { toast(e.message, 3500); $("#adCriar").disabled = false; }
+  };
+  document.querySelectorAll("[data-adat]").forEach((b) => b.onclick = async () => {
+    const p = lista.find((x) => x.id === b.dataset.adat);
+    if (b.dataset.v === "0" && !confirm(`Desativar o PIN de ${p.professor}? Ele não vai conseguir criar turmas nem entrar no modo professor. As turmas que já existem continuam.`)) return;
+    try { abrirAdmin(await rpc("estudai_admin_pin_ativo", { p_admin: adminCodigo, p_id: p.id, p_ativo: b.dataset.v === "1" })); } catch (e) { toast(e.message, 3500); }
+  });
+  document.querySelectorAll("[data-adenv]").forEach((b) => b.onclick = () => {
+    const p = lista.find((x) => x.id === b.dataset.adenv);
+    const texto = `Olá, ${p.professor.split(" ")[0]}! Seu PIN de professor no Estudaí é ${pinBonito(p.pin)}. Abra ${location.origin}, toque em "Sou professor" e digite o PIN.`;
+    if (navigator.share) navigator.share({ text: texto }).catch(() => {});
+    else window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
+  });
 }
 
 /* ---------- aba Turma ---------- */
@@ -3997,11 +4104,14 @@ registrarUso("abriu", window.matchMedia && matchMedia("(display-mode: standalone
 reenviarFeedbacks();
 window.addEventListener("online", reenviarFeedbacks);
 (() => {
-  const codigoTurma = new URLSearchParams(location.search).get("turma");
+  const busca = new URLSearchParams(location.search);
+  if (busca.has("admin")) { history.replaceState(null, "", "/"); estado.boasVindas = true; salvarLocal(); setTimeout(() => abrirAdmin(), 300); return; }
+  const codigoTurma = busca.get("turma");
   if (codigoTurma) { history.replaceState(null, "", "/"); estado.boasVindas = true; abrirEntrarTurma(codigoTurma.toUpperCase().slice(0, 8)); }
   else boasVindas();
 })();
 sincronizarTurma();
+conferirPin();
 window.addEventListener("online", () => sincronizarTurma());
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sincronizarTurma(); });
 if (ONLINE_DE_VERDADE && estado.tarefas.length && !(estado.conta && estado.conta.ultimoBackup)) agendarBackup();
