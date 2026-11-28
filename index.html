@@ -153,6 +153,35 @@
   .curtiu{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:10px 12px;background:#fff;border:1px dashed var(--borda);border-radius:14px;font-size:14px;font-weight:600;color:var(--suave)}
   .curtiu .bt{display:flex;gap:6px}
   .curtiu button{border:1px solid var(--borda);background:#fff;border-radius:10px;font-size:14px;font-weight:700;padding:6px 12px}
+
+  /* ===== versão computador: tela larga com mouse ===== */
+  @media (min-width: 900px) and (hover: hover) and (pointer: fine), (min-width: 1100px) {
+    body{background:var(--fundo)}
+    nav{left:0;top:0;bottom:0;right:auto;width:232px;border-top:0;border-right:1px solid var(--borda);padding:150px 14px 20px;background:#fff;backdrop-filter:none}
+    nav .in{flex-direction:column;gap:4px;max-width:none}
+    nav button{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 14px;font-size:15px;border-radius:12px;text-align:left}
+    nav button:hover{background:#F3F1FA}
+    nav button.ativo:hover{background:var(--roxo-claro)}
+    .app{max-width:1080px;margin:0 0 0 232px;padding:0 40px 48px;margin-left:max(232px, calc((100vw - 1080px + 232px) / 2))}
+    header{position:fixed;left:0;top:0;width:232px;padding:22px 20px 0;flex-direction:column;align-items:flex-start;gap:10px;z-index:11}
+    .topo-dir{align-items:flex-start}
+    section{padding-top:28px}
+    .hero{padding-top:8px}
+    .hero .titulo{font-size:30px}
+    .hero p{max-width:640px}
+    .hero .botao, .hero .linha{max-width:420px}
+    #telaEstudar .linha, .lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .folha .lista{display:flex;flex-direction:column}
+    .card{transition:box-shadow .15s}
+    button.card:hover{box-shadow:0 4px 16px rgba(29,27,44,.08)}
+    .botao:hover{filter:brightness(1.04)}
+    .modal{align-items:center;padding:24px}
+    .folha{max-width:640px;border-radius:22px;max-height:88vh}
+    .toast{bottom:28px;left:calc(50% + 116px)}
+    .mapa-caixa{max-height:72vh}
+    .flash{height:320px}
+    #telaProf .card, #telaProf .chips, #telaProf .botao, #telaProf .pequeno{max-width:860px}
+  }
 </style>
 </head>
 <body>
@@ -3091,7 +3120,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "28";
+const VERSAO_APP = "29";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -3690,6 +3719,7 @@ async function conferirPin() {
   try {
     const r = await rpc("estudai_pin_validar", { p_pin: estado.prof.pin });
     if (r && r.ok === false) { estado.prof = null; salvar(); toast("Seu PIN de professor foi desativado. Fale com a administração.", 4500); renderProf(); }
+    else if (r && r.ok && (r.professor !== estado.prof.nome || (r.escola || null) !== estado.prof.escola)) { estado.prof.nome = r.professor; estado.prof.escola = r.escola || null; salvar(); }
   } catch (e) {}
 }
 
