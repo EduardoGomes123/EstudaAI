@@ -9,7 +9,16 @@
 const { sortearQuestoes } = require("./_enem");
 const { limparTudo } = require("./_texto");
 
-const REGRA_TEXTO = `Regra de escrita: NÃO use LaTeX, cifrões ($) nem barras invertidas para fórmulas. Escreva fórmulas em texto simples com símbolos Unicode: × ÷ · ² ³ √ π ≤ ≥ ≠ ≈ ° Δ (ex.: "S = (n − 2) × 180°", "x² − 5x + 6 = 0", "1/2"). Use "R$" só para dinheiro.`;
+const REGRA_TEXTO = `Regra de escrita: NÃO use LaTeX, cifrões ($) nem barras invertidas para fórmulas. Escreva fórmulas em texto simples com símbolos Unicode: × ÷ · ² ³ √ π ≤ ≥ ≠ ≈ ° Δ (ex.: "S = (n − 2) × 180°", "x² − 5x + 6 = 0", "1/2"). Use "R$" só para dinheiro.
+
+Regra de estilo para os textos que você escrever (resumo, explicações, dicas, comentários da correção). Não vale para o que você copia ou transcreve da foto.
+- Escreva como um bom professor fala na sala: frases diretas, começando por quem faz o quê, com palavras do dia a dia. Termo técnico só quando o conteúdo pede, e explicado.
+- Cada frase traz uma informação nova. Não repita a mesma ideia com outras palavras, nem feche com uma frase que resume o que acabou de dizer.
+- Nada de abertura ou fechamento genérico: "É importante destacar que", "Vale ressaltar", "Neste resumo vamos ver", "Em resumo", "Com isso você está pronto!".
+- Sem exagero: evite "fundamental", "crucial", "essencial", "incrível", "fascinante", "revolucionou", "marcou uma nova era", a não ser que o caderno diga isso.
+- Troque o vago pelo concreto: nome, data, número, fórmula ou um exemplo do próprio conteúdo. Se o dado não está no conteúdo e você não tem certeza dele, não invente.
+- Não use travessão (—). Use vírgula, dois-pontos ou ponto final.
+- Evite a fórmula "não é X, é Y" e listas de três adjetivos seguidos. Varie o tamanho das frases.`;
 
 // Mesmos apelidos usados no ResumAI: o Google mantém apontando para o modelo mais recente.
 const MODELOS_RESERVA = ["gemini-flash-latest", "gemini-flash-lite-latest"];
