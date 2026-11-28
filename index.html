@@ -1569,7 +1569,7 @@ function perguntarAvisos() {
   av.perguntado = true; salvar();
   abrirModal(`
     <div class="topo"><b>Quer que eu te avise? 🔔</b><button class="fechar" data-fechar>✕</button></div>
-    <p>Eu mando <b>um aviso por dia, no máximo</b>, só quando tiver prova, trabalho ou dever chegando. Ex.: <i>"Prova de Matemática amanhã — que tal fazer o simulado?"</i></p>
+    <p>Eu mando <b>um aviso por dia, no máximo</b>, só quando tiver prova, trabalho ou dever chegando. Ex.: <i>"Prova de Matemática amanhã. Que tal fazer o simulado?"</i></p>
     ${ehIphone() && !appInstalado() ? `<p class="pequeno">No iPhone, os avisos só funcionam com o app na tela inicial: toque em Compartilhar → "Adicionar à Tela de Início" e abra o Estudaí por lá.</p>` : ""}
     <button class="botao primario" id="paSim">Sim, me avise</button>
     <button class="botao fantasma" data-fechar>Agora não</button>`);
