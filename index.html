@@ -3090,7 +3090,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "26";
+const VERSAO_APP = "27";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -3695,19 +3695,64 @@ function ligarProfTurma(t, d) {
 /* ---------- aba Notas: o boletim da turma ---------- */
 const DIVISOES = [[4, "bimestre", "4 bimestres"], [3, "trimestre", "3 trimestres"], [4, "unidade", "4 unidades"], [3, "unidade", "3 unidades"], [4, "etapa", "4 etapas"], [3, "etapa", "3 etapas"]];
 function fmtNota(v) { return v == null || v === "" ? "" : String(Math.round(Number(v) * 100) / 100).replace(".", ","); }
+function nomeEtapa(i, nome) { const fem = nome === "unidade" || nome === "etapa"; return `${i}${fem ? "ª" : "º"} ${nome || "bimestre"}`; }
 let boletimMexido = false;
 function materiaProf(t, d) {
   const salvas = (estado.profMateria || {})[t.codigo];
   if (salvas) return salvas;
   return (d.boletim[0] && d.boletim[0].materia) || "";
 }
+function etapaProf(t, d) { return Math.min(d.periodos || 4, (estado.profEtapa || {})[t.codigo] || 1); }
+function mediaAv(p1, avg, pac) { return p1 == null || avg == null || pac == null ? null : (p1 + avg + pac) / 2; }
+
 function profNotasHtml(t, d) {
   if (!d.alunos.length) return `<div class="card" style="margin-top:10px"><p style="margin:0">Ninguém entrou na turma ainda. Passe o código <b>${esc(t.codigo)}</b> para os alunos: quando cada um entra e escreve o nome, ele aparece aqui no boletim.</p></div>`;
-  const mat = materiaProf(t, d), per = d.periodos || 4, rot = NOMES_PER[d.nome_periodo] || "B";
-  const notas = {};
-  for (const b of d.boletim) if (b.materia === mat) notas[`${b.aluno}|${b.periodo - 1}`] = b.nota;
+  const mat = materiaProf(t, d), per = d.periodos || 4, rot = NOMES_PER[d.nome_periodo] || "B", av = d.modelo !== "direta";
   const outras = [...new Set(d.boletim.map((b) => b.materia))].filter((m) => m !== mat);
-  const col = `grid-template-columns:minmax(0,1fr) repeat(${per},46px) 40px`;
+  const linha = (b) => d.boletim.find((x) => x.materia === mat && x.aluno === b.aluno && x.periodo === b.periodo);
+  let tabela = "";
+  if (mat && av) {
+    const e = etapaProf(t, d);
+    const col = "grid-template-columns:minmax(0,1fr) 50px 50px 50px 44px";
+    tabela = `
+      <div class="chips" style="margin-top:10px">${Array.from({ length: per }, (_, i) => `<button data-etapa="${i + 1}" class="${i + 1 === e ? "ativo" : ""}">${nomeEtapa(i + 1, d.nome_periodo)}</button>`).join("")}</div>
+      <div class="card" style="margin-top:10px;padding:10px 12px">
+        <div style="display:grid;${col};gap:6px;align-items:end;font-size:12px;font-weight:700;color:var(--suave);padding-bottom:4px">
+          <span>Aluno</span><span style="text-align:center">P1<br><span style="font-weight:600">Av1</span></span><span style="text-align:center">AvG</span><span style="text-align:center">PAC</span><span style="text-align:center">Média</span>
+        </div>
+        ${d.alunos.map((a) => {
+          const x = linha({ aluno: a.id, periodo: e }) || {};
+          const med = mediaAv(x.p1 == null ? null : +x.p1, x.avg == null ? null : +x.avg, x.pac == null ? null : +x.pac);
+          const av2 = x.avg != null && x.pac != null ? +x.avg + +x.pac : null;
+          return `<div style="display:grid;${col};gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--borda)">
+            <span style="min-width:0"><span style="display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.nome)}</span>
+              <span class="pequeno" data-av2="${a.id}">${av2 == null ? "" : `Av2 ${fmtNota(av2)}`}</span></span>
+            ${["p1", "avg", "pac"].map((k) => `<input type="text" inputmode="decimal" data-parte="${a.id}|${k}" value="${fmtNota(x[k])}" placeholder="–" style="text-align:center;padding:8px 2px">`).join("")}
+            <b data-med="${a.id}" style="text-align:center;font-size:14px">${med == null ? "–" : fmtNota(med)}</b>
+          </div>`; }).join("")}
+      </div>
+      <p class="pequeno">Av1 = P1. Av2 = AvG + PAC (as duas juntas valem até 10). Média ${d.nome_periodo === "unidade" || d.nome_periodo === "etapa" ? "da" : "do"} ${esc(d.nome_periodo || "etapa")} = (Av1 + Av2) ÷ 2, e só aparece quando as três notas estão lançadas. Cada aluno vê só as próprias notas.</p>
+      <button class="botao primario" id="pSalvarEtapa">Salvar ${esc(nomeEtapa(e, d.nome_periodo))} de ${esc(mat)}</button>`;
+  } else if (mat) {
+    const col = `grid-template-columns:minmax(0,1fr) repeat(${per},46px) 40px`;
+    tabela = `
+      <div class="card" style="margin-top:10px;padding:10px 12px">
+        <div style="display:grid;${col};gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--suave);padding-bottom:4px">
+          <span>Aluno</span>${Array.from({ length: per }, (_, i) => `<span style="text-align:center">${rot}${i + 1}</span>`).join("")}<span style="text-align:center">Méd</span>
+        </div>
+        ${d.alunos.map((a) => {
+          const vals = Array.from({ length: per }, (_, i) => (linha({ aluno: a.id, periodo: i + 1 }) || {}).nota);
+          const ok = vals.filter((v) => v != null).map(Number);
+          const med = ok.length ? ok.reduce((x, y) => x + y, 0) / ok.length : null;
+          return `<div style="display:grid;${col};gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--borda)">
+            <span style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.nome)}</span>
+            ${vals.map((v, i) => `<input type="text" inputmode="decimal" data-bol="${a.id}|${i}" value="${fmtNota(v)}" placeholder="–" style="text-align:center;padding:8px 2px">`).join("")}
+            <b data-med="${a.id}" style="text-align:center;font-size:14px">${med == null ? "–" : fmtNota(med)}</b>
+          </div>`; }).join("")}
+      </div>
+      <p class="pequeno">Notas de 0 a 10. Deixe em branco o que ainda não saiu. Cada aluno vê só as próprias notas, no boletim dele em Minhas notas.</p>
+      <button class="botao primario" id="pSalvarBol">Salvar boletim de ${esc(mat)}</button>`;
+  }
   return `
     <div class="card" style="margin-top:10px">
       <div class="linha">
@@ -3716,43 +3761,73 @@ function profNotasHtml(t, d) {
         <div style="flex:0 0 42%"><label class="campo" style="margin-top:0">Ano dividido em</label>
           <select id="pDiv">${DIVISOES.map(([q, nome, txt]) => `<option value="${q}|${nome}" ${q === per && nome === d.nome_periodo ? "selected" : ""}>${txt}</option>`).join("")}</select></div>
       </div>
+      <label class="campo">Como sai a nota de cada ${esc(d.nome_periodo || "etapa")}</label>
+      <select id="pModelo">
+        <option value="av1av2" ${av ? "selected" : ""}>Av1 e Av2: P1, AvG e PAC</option>
+        <option value="direta" ${av ? "" : "selected"}>Uma nota só por ${esc(d.nome_periodo || "etapa")}</option>
+      </select>
       <datalist id="listaMatProf">${MATERIAS.map((m) => `<option value="${m}">`).join("")}</datalist>
       ${outras.length ? `<div class="chips" style="margin-top:8px">${outras.map((m) => `<button data-outra="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : ""}
     </div>
-    ${mat ? `
-    <div class="card" style="margin-top:10px;padding:10px 12px">
-      <div style="display:grid;${col};gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--suave);padding-bottom:4px">
-        <span>Aluno</span>${Array.from({ length: per }, (_, i) => `<span style="text-align:center">${rot}${i + 1}</span>`).join("")}<span style="text-align:center">Méd</span>
-      </div>
-      ${d.alunos.map((a) => {
-        const vals = Array.from({ length: per }, (_, i) => notas[`${a.id}|${i}`]);
-        const ok = vals.filter((v) => v != null).map(Number);
-        const med = ok.length ? ok.reduce((x, y) => x + y, 0) / ok.length : null;
-        return `<div style="display:grid;${col};gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--borda)">
-          <span style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.nome)}</span>
-          ${vals.map((v, i) => `<input type="text" inputmode="decimal" data-bol="${a.id}|${i}" value="${fmtNota(v)}" placeholder="–" style="text-align:center;padding:8px 2px">`).join("")}
-          <b data-med="${a.id}" style="text-align:center;font-size:14px">${med == null ? "–" : fmtNota(med)}</b>
-        </div>`; }).join("")}
-    </div>
-    <p class="pequeno">Notas de 0 a 10. Deixe em branco o que ainda não saiu. Cada aluno vê só as próprias notas, no boletim dele em Minhas notas.</p>
-    <button class="botao primario" id="pSalvarBol">Salvar boletim de ${esc(mat)}</button>`
-    : `<p class="pequeno">Escreva a matéria acima para abrir o boletim.</p>`}`;
+    ${mat ? tabela : `<p class="pequeno">Escreva a matéria acima para abrir o boletim.</p>`}`;
 }
+
 function ligarProfNotas(t, d) {
   if (!$("#pMat")) return;
   boletimMexido = false;
+  const podeSair = () => !boletimMexido || confirm("Você digitou notas que ainda não foram salvas. Sair sem salvar?");
   const trocarMateria = (m) => {
     m = m.trim().slice(0, 40);
-    if (boletimMexido && !confirm("Você digitou notas que ainda não foram salvas. Trocar de matéria e perder essas notas?")) { $("#pMat").value = materiaProf(t, d); return; }
+    if (!podeSair()) { $("#pMat").value = materiaProf(t, d); return; }
     estado.profMateria = { ...(estado.profMateria || {}), [t.codigo]: m }; salvarLocal(); renderProf();
   };
   $("#pMat").onchange = (e) => trocarMateria(e.target.value);
   document.querySelectorAll("[data-outra]").forEach((b) => b.onclick = () => trocarMateria(b.dataset.outra));
+  document.querySelectorAll("[data-etapa]").forEach((b) => b.onclick = () => {
+    if (!podeSair()) return;
+    estado.profEtapa = { ...(estado.profEtapa || {}), [t.codigo]: +b.dataset.etapa }; salvarLocal(); renderProf();
+  });
   $("#pDiv").onchange = async (e) => {
     const [q, nome] = e.target.value.split("|");
     if (+q < (d.periodos || 4) && d.boletim.some((b) => b.periodo > +q) && !confirm(`Com ${q} períodos, as notas do 4º período são apagadas. Continuar?`)) { renderProf(); return; }
     try { guardarProf(t, await rpc("estudai_prof_periodos", { p_codigo: t.codigo, p_segredo: t.segredo, p_periodos: +q, p_nome: nome })); } catch (err) { toast(err.message, 3500); renderProf(); }
   };
+  $("#pModelo").onchange = async (e) => {
+    if (!podeSair()) { renderProf(); return; }
+    try { guardarProf(t, await rpc("estudai_prof_modelo", { p_codigo: t.codigo, p_segredo: t.segredo, p_modelo: e.target.value })); } catch (err) { toast(err.message, 3500); renderProf(); }
+  };
+  // modelo Av1/Av2
+  document.querySelectorAll("[data-parte]").forEach((inp) => inp.oninput = () => {
+    boletimMexido = true;
+    const id = inp.dataset.parte.split("|")[0];
+    const v = (k) => { const x = lerNota($(`[data-parte="${id}|${k}"]`).value); return x == null || isNaN(x) ? null : x; };
+    const p1 = v("p1"), avg = v("avg"), pac = v("pac");
+    $(`[data-av2="${id}"]`).textContent = avg != null && pac != null ? `Av2 ${fmtNota(avg + pac)}` : "";
+    const med = mediaAv(p1, avg, pac);
+    $(`[data-med="${id}"]`).textContent = med == null ? "–" : fmtNota(med);
+  });
+  if ($("#pSalvarEtapa")) $("#pSalvarEtapa").onclick = async () => {
+    const mat = $("#pMat").value.trim(), e = etapaProf(t, d);
+    if (!mat) { toast("Escreva a matéria."); return; }
+    const p = {};
+    for (const a of d.alunos) {
+      const parte = {};
+      for (const k of ["p1", "avg", "pac"]) {
+        const inp = $(`[data-parte="${a.id}|${k}"]`); const v = lerNota(inp.value);
+        if (v != null && (isNaN(v) || v < 0 || v > 10)) { inp.focus(); toast("Use notas de 0 a 10.", 3000); return; }
+        parte[k] = v;
+      }
+      if ((parte.avg || 0) + (parte.pac || 0) > 10) { $(`[data-parte="${a.id}|avg"]`).focus(); toast(`AvG + PAC de ${a.nome} passou de 10.`, 3500); return; }
+      p[a.id] = parte;
+    }
+    $("#pSalvarEtapa").disabled = true;
+    try {
+      const r = await rpc("estudai_prof_etapa_salvar", { p_codigo: t.codigo, p_segredo: t.segredo, p_materia: mat, p_periodo: e, p_notas: p });
+      estado.profMateria = { ...(estado.profMateria || {}), [t.codigo]: mat }; salvarLocal();
+      boletimMexido = false; guardarProf(t, r); toast("Notas salvas. Cada aluno recebe as próprias notas.", 3000);
+    } catch (err) { toast(err.message, 3500); $("#pSalvarEtapa").disabled = false; }
+  };
+  // modelo nota única
   document.querySelectorAll("[data-bol]").forEach((inp) => inp.oninput = () => {
     boletimMexido = true;
     const id = inp.dataset.bol.split("|")[0];
@@ -3836,13 +3911,15 @@ function aplicarDadosAluno(r, avisar) {
 // Coloca as notas que o professor lançou direto no boletim do aluno (Minhas notas)
 function aplicarBoletimDoProfessor(r) {
   const lista = r.boletim || [];
-  const assinatura = JSON.stringify(lista.map((b) => [b.materia, b.periodo, Number(b.nota)]).sort());
+  estado.partesProf = lista.filter((b) => b.p1 != null || b.avg != null || b.pac != null);
+  const assinatura = JSON.stringify(lista.map((b) => [b.materia, b.periodo, b.nota, b.p1, b.avg, b.pac]).sort());
   const antes = estado.boletimProfAssinatura || "[]";
   if (assinatura === antes) return false;
   const n = confNotas();
   if (lista.length && r.periodos && NOMES_PER[r.nome_periodo]) { n.periodos = r.periodos; n.nomePer = r.nome_periodo; }
   const novas = [];
   for (const b of lista) {
+    if (b.nota == null) continue; // etapa ainda incompleta: só as partes aparecem
     if (!n.materias[b.materia]) n.materias[b.materia] = [];
     n.materias[b.materia][b.periodo - 1] = fmtNota(b.nota);
     novas.push(`${b.materia}|${b.periodo - 1}`);
@@ -3889,8 +3966,18 @@ $("#resumoDia").addEventListener("click", (ev) => {
 });
 // Minhas notas: avisa quais notas vieram do professor (essas ficam travadas)
 function htmlNotasDoProfessor() {
-  if (ehProfessor() || !(estado.notasProfChaves || []).length) return "";
-  return `<p class="pequeno" style="margin:0 0 10px">As notas em roxo foram lançadas pelo professor da turma${estado.turma ? " " + esc(estado.turma.nome) : ""}. Só ele pode mudar.</p>`;
+  if (ehProfessor()) return "";
+  const partes = estado.partesProf || [];
+  if (!(estado.notasProfChaves || []).length && !partes.length) return "";
+  const nomePer = (confNotas().nomePer) || "etapa";
+  const porMat = {};
+  for (const b of partes) (porMat[b.materia] = porMat[b.materia] || []).push(b);
+  const f = (v) => v == null ? "–" : fmtNota(v);
+  return `<p class="pequeno" style="margin:0 0 10px">As notas em roxo foram lançadas pelo professor da turma${estado.turma ? " " + esc(estado.turma.nome) : ""}. Só ele pode mudar.</p>
+    ${Object.keys(porMat).sort().map((m) => `<div class="card" style="margin-bottom:10px;padding:10px 12px"><b>${esc(m)}</b>
+      ${porMat[m].sort((a, b) => a.periodo - b.periodo).map((b) => `<div class="pequeno" style="margin-top:6px;color:var(--texto)">
+        <b>${esc(nomeEtapa(b.periodo, nomePer))}</b>: Av1 ${f(b.p1)} · Av2 ${b.avg != null && b.pac != null ? fmtNota(+b.avg + +b.pac) : "–"} (AvG ${f(b.avg)} + PAC ${f(b.pac)}) · <b>Média ${f(b.nota)}</b></div>`).join("")}
+    </div>`).join("")}`;
 }
 function travarNotasDoProfessor() {
   const chaves = new Set(ehProfessor() ? [] : estado.notasProfChaves || []);

@@ -1,0 +1,6 @@
+-- EstudAÍ v8 (já aplicado no Supabase como migração "estudai_v8_av1_av2"):
+-- nota da etapa = (Av1 + Av2) / 2, com Av1 = P1 e Av2 = AvG + PAC (AvG + PAC até 10).
+-- estudai_turmas.modelo_nota ('av1av2' padrão | 'direta'); estudai_turma_boletim ganhou p1, nota_avg, pac
+-- (nota = média, nula até as três estarem lançadas).
+-- Funções novas: estudai_prof_modelo, estudai_prof_etapa_salvar.
+-- Atualizadas: estudai_turma_prof_dados, estudai_prof_boletim_salvar, estudai_aluno_ver.
