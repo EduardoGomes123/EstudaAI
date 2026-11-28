@@ -42,11 +42,11 @@
   .botao:disabled{opacity:.5}
   .linha{display:flex;gap:10px}
   .linha > *{flex:1}
-  .hero{background:linear-gradient(135deg,var(--roxo),var(--roxo2));color:#fff;border-radius:22px;padding:18px;margin-top:6px}
-  .hero p{margin:4px 0 14px;opacity:.92}
-  .hero .titulo{font-size:19px;font-weight:800}
-  .hero .botao{background:#fff;color:var(--roxo);box-shadow:none}
-  .hero .botao.claro{background:rgba(255,255,255,.18);color:#fff}
+  .hero{padding:4px 2px 0;margin-top:6px}
+  .hero p{margin:4px 0 14px;color:var(--suave)}
+  .hero .titulo{font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
+  .hero .botao{background:var(--roxo);color:#fff}
+  .hero .botao.claro{background:var(--roxo-claro);color:var(--roxo)}
   .aviso{background:var(--laranja-claro);color:#8a3a00;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
   .lista{display:flex;flex-direction:column;gap:10px}
   .tarefa{display:flex;gap:12px;align-items:flex-start}
@@ -76,7 +76,7 @@
   nav button .i{display:flex;height:24px}
   nav button.ativo{background:var(--roxo-claro);color:var(--roxo)}
   .material{display:flex;gap:12px;align-items:center}
-  .material .icone{flex:0 0 46px;height:46px;border-radius:14px;background:var(--roxo-claro);display:grid;place-items:center;font-size:22px}
+  .material .icone{flex:0 0 46px;height:46px;border-radius:14px;background:var(--roxo-claro);display:grid;place-items:center;font-size:16px;font-weight:800;color:var(--roxo)}
   .material .corpo{flex:1;min-width:0}
   .material .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
@@ -134,22 +134,22 @@
   /* feedback */
   .topo-dir{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
   .carinhas{display:flex;justify-content:space-between;gap:6px;margin:8px 0 4px}
-  .carinhas button{flex:1;border:2px solid var(--borda);background:#fff;border-radius:14px;font-size:30px;padding:8px 0;line-height:1}
+  .carinhas button{flex:1;border:2px solid var(--borda);background:#fff;border-radius:14px;font-size:20px;font-weight:800;padding:12px 0;line-height:1}
   .carinhas button.ativo{border-color:var(--roxo);background:var(--roxo-claro);transform:scale(1.06)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
   .chips button{border:1px solid var(--borda);background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600}
   .chips button.ativo{background:var(--roxo);border-color:var(--roxo);color:#fff}
   .curtiu{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:10px 12px;background:#fff;border:1px dashed var(--borda);border-radius:14px;font-size:14px;font-weight:600;color:var(--suave)}
   .curtiu .bt{display:flex;gap:6px}
-  .curtiu button{border:1px solid var(--borda);background:#fff;border-radius:10px;font-size:20px;padding:4px 10px}
+  .curtiu button{border:1px solid var(--borda);background:#fff;border-radius:10px;font-size:14px;font-weight:700;padding:6px 12px}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">📚 <div>Estuda<span>í</span></div></div>
+    <div class="logo"><div>Estuda<span>í</span></div></div>
     <div class="topo-dir">
-      <div style="display:flex;gap:6px"><button class="mini roxo" id="btnFeedback">💬 Opinar</button><button class="mini" id="btnConta" aria-label="Minha conta, turma e avisos">⚙️</button></div>
+      <div style="display:flex;gap:6px"><button class="mini roxo" id="btnFeedback">Opinar</button><button class="mini" id="btnConta" aria-label="Minha conta, turma e avisos">Conta</button></div>
       <div class="data-hoje" id="dataHoje"></div>
     </div>
   </header>
@@ -160,7 +160,7 @@
       <div class="titulo">Tirou foto, tá anotado.</div>
       <p>Fotografe o quadro, a agenda ou o bilhete da escola. Eu encontro as provas e trabalhos e organizo as datas.</p>
       <div class="linha">
-        <button class="botao" id="btnFotoAgenda">📷 Fotografar</button>
+        <button class="botao" id="btnFotoAgenda">Fotografar</button>
         <button class="botao claro" id="btnManual" style="flex:0 0 auto;width:auto;padding:14px 18px">＋</button>
       </div>
     </div>
@@ -177,15 +177,15 @@
     <div class="hero">
       <div class="titulo">Do caderno pro simulado.</div>
       <p>Fotografe as páginas do caderno ou do livro. Eu crio resumo, flashcards e um simulado pra você treinar.</p>
-      <button class="botao" id="btnNovoEstudo">📷 Fotografar o caderno</button>
+      <button class="botao" id="btnNovoEstudo">Fotografar o caderno</button>
     </div>
     <button class="card" id="btnDuvida" style="width:100%;margin-top:12px;text-align:left;font-weight:700;display:flex;gap:12px;align-items:center">
-      <span style="font-size:30px">🙋</span>
+      
       <span>Tira-dúvida<br><span class="pequeno" style="font-weight:600">Travou num exercício? Foto e eu explico passo a passo</span></span>
     </button>
     <div class="linha" style="margin-top:12px">
-      <button class="card" id="btnEnem" style="text-align:left;font-weight:700">🎯 ENEM<br><span class="pequeno" style="font-weight:600">questões reais e parecidas</span></button>
-      <button class="card" id="btnOlimp" style="text-align:left;font-weight:700">🏅 Olimpíadas<br><span class="pequeno" style="font-weight:600">OBMEP, OBM, Canguru…</span></button>
+      <button class="card" id="btnEnem" style="text-align:left;font-weight:700">ENEM<br><span class="pequeno" style="font-weight:600">questões reais e parecidas</span></button>
+      <button class="card" id="btnOlimp" style="text-align:left;font-weight:700">Olimpíadas<br><span class="pequeno" style="font-weight:600">OBMEP, OBM, Canguru…</span></button>
     </div>
     <div id="listaMateriais"></div>
   </section>
@@ -508,16 +508,16 @@ function renderAgenda() {
   const atras = pend.filter((t) => t.data && diasAte(t.data) < 0);
   const provasSemana = pend.filter((t) => t.tipo === "prova" && diasAte(t.data) >= 0 && diasAte(t.data) <= 7);
   let aviso = "";
-  if (atras.length) aviso += `⚠️ ${atras.length} ${atras.length === 1 ? "atividade atrasada" : "atividades atrasadas"}. `;
-  if (hoje.length) aviso += `📌 Hoje: ${hoje.map((t) => esc(t.titulo)).join(", ")}. `;
-  if (amanha.length) aviso += `⏰ Amanhã: ${amanha.map((t) => esc(t.titulo)).join(", ")}. `;
-  if (!aviso && provasSemana.length) aviso = `📝 ${provasSemana.length} ${provasSemana.length === 1 ? "prova" : "provas"} nos próximos 7 dias. Bora estudar?`;
+  if (atras.length) aviso += `${atras.length} ${atras.length === 1 ? "atividade atrasada" : "atividades atrasadas"}. `;
+  if (hoje.length) aviso += `Hoje: ${hoje.map((t) => esc(t.titulo)).join(", ")}. `;
+  if (amanha.length) aviso += `Amanhã: ${amanha.map((t) => esc(t.titulo)).join(", ")}. `;
+  if (!aviso && provasSemana.length) aviso = `${provasSemana.length} ${provasSemana.length === 1 ? "prova" : "provas"} nos próximos 7 dias. Bora estudar?`;
   $("#resumoDia").innerHTML = aviso ? `<div class="aviso">${aviso}</div>` : "";
   renderHoje();
 
   if (!estado.tarefas.length) {
     $("#listaTarefas").innerHTML = `
-      <div class="vazio"><div class="em">🗒️</div>
+      <div class="vazio">
         <p>Nada anotado ainda.</p>
         <button class="link" id="btnExemploAgenda">Ver um exemplo</button>
       </div>`;
@@ -558,15 +558,15 @@ function cardTarefa(t) {
         <span class="tag ${t.tipo}">${TIPOS[t.tipo] || "Outro"}</span>
         ${t.materia ? `<span>${esc(t.materia)}</span> ·` : ""}
         <span class="quando ${urg ? "urgente" : ""}">${textoQuando(t.data)}</span>
-        ${t.origem ? `<span class="tag" title="Veio da turma ou foi enviada para ela">👥 Turma</span>` : ""}
+        ${t.origem ? `<span class="tag" title="Veio da turma ou foi enviada para ela">Turma</span>` : ""}
         ${t.tipo === "prova" && !t.feito && temMaterial ? (() => { const p = prontidao(t).pct; return `<span class="tag" style="background:transparent;color:${corPronto(p)};border:1px solid currentColor">${p}% pronto</span>`; })() : ""}
       </div>
       ${t.detalhes ? `<div class="det">${esc(t.detalhes)}</div>` : ""}
       ${t.feito ? "" : `<div class="acoes">
-        ${podeEstudar ? `<button class="mini roxo" data-acao="estudar">${temMaterial ? (pendenciasRevisao(materialDaTarefa(t)) ? `🔁 Revisar (${pendenciasRevisao(materialDaTarefa(t))})` : "🧠 Revisar") : "🧠 Estudar pra isso"}</button>` : ""}
-        ${t.data ? `<button class="mini" data-acao="lembrete">⏰ Lembrete</button>` : ""}
-        ${estado.turma && estado.turma.segredo && !t.origem ? `<button class="mini" data-acao="publicar">📤 Turma</button>` : ""}
-        <button class="mini" data-acao="editar">✏️</button>
+        ${podeEstudar ? `<button class="mini roxo" data-acao="estudar">${temMaterial ? (pendenciasRevisao(materialDaTarefa(t)) ? `Revisar (${pendenciasRevisao(materialDaTarefa(t))})` : "Revisar") : "Estudar pra isso"}</button>` : ""}
+        ${t.data ? `<button class="mini" data-acao="lembrete">Lembrete</button>` : ""}
+        ${estado.turma && estado.turma.segredo && !t.origem ? `<button class="mini" data-acao="publicar">Turma</button>` : ""}
+        <button class="mini" data-acao="editar">Editar</button>
       </div>`}
     </div>
   </div>`;
@@ -579,7 +579,7 @@ $("#listaTarefas").addEventListener("click", (ev) => {
   const acao = b.dataset.acao;
   if (acao === "feito") {
     t.feito = !t.feito; t.feitoEm = t.feito ? hojeISO() : null; salvar(); renderAgenda();
-    if (t.feito) toast(t.tipo === "prova" ? "Prova feita! Boa sorte no resultado 🍀" : "Mandou bem! ✅");
+    if (t.feito) toast(t.tipo === "prova" ? "Prova feita! Boa sorte no resultado " : "Mandou bem! ");
   }
   if (acao === "lembrete") baixarLembrete(t);
   if (acao === "editar") editarTarefa(t);
@@ -641,7 +641,7 @@ function mostrarSugestoes(lista, demo = false) {
           </div>`).join("")}
       </div>
       <datalist id="listaMaterias">${MATERIAS.map((m) => `<option value="${m}">`).join("")}</datalist>
-      ${!demo && estado.turma && estado.turma.segredo ? `<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700"><input type="checkbox" id="sugTurma" checked style="width:auto"> 📤 Enviar também para a turma ${esc(estado.turma.nome)}</label>` : ""}
+      ${!demo && estado.turma && estado.turma.segredo ? `<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700"><input type="checkbox" id="sugTurma" checked style="width:auto"> Enviar também para a turma ${esc(estado.turma.nome)}</label>` : ""}
       <div style="height:12px"></div>
       <button class="botao primario" id="btnSalvarSug">Salvar na agenda</button>`);
     document.querySelectorAll("[data-campo]").forEach((el) => {
@@ -661,7 +661,7 @@ function mostrarSugestoes(lista, demo = false) {
         estado.tarefas.push(nova); salvas.push(nova);
       }
       salvar(); fecharModal(); renderAgenda();
-      toast(`${escolhidos.length} ${escolhidos.length === 1 ? "atividade salva" : "atividades salvas"} na agenda ✅`);
+      toast(`${escolhidos.length} ${escolhidos.length === 1 ? "atividade salva" : "atividades salvas"} na agenda `);
       if (paraTurma) publicarNaTurma(salvas).then(() => renderAgenda());
       if (!demo) setTimeout(perguntarAvisos, 1500);
     };
@@ -696,7 +696,7 @@ function editarTarefa(t) {
     const dados = { titulo, tipo: $("#fTipo").value, data: $("#fData").value || null, materia: $("#fMateria").value.trim(), detalhes: $("#fDetalhes").value.trim() };
     if (novo) estado.tarefas.push({ ...dados, id: novoId(), feito: false, criado: Date.now() });
     else Object.assign(t, dados);
-    salvar(); fecharModal(); renderAgenda(); toast("Salvo ✅");
+    salvar(); fecharModal(); renderAgenda(); toast("Salvo ");
   };
   if (!novo) $("#fExcluir").onclick = () => {
     const prof = t.origem && estado.turma && estado.turma.segredo;
@@ -740,17 +740,17 @@ function renderMateriais() {
   let html;
   if (!estado.materiais.length) {
     html = `
-      <div class="vazio" style="padding-bottom:6px"><div class="em">📖</div>
-        <p>Nenhum material ainda.<br>Fotografe até 6 páginas do caderno sobre o assunto da prova.</p>
+      <div class="vazio" style="padding-bottom:6px">
+        <p>Nenhum material ainda.<br>Cabem até 6 páginas por material.</p>
       </div>`;
   } else {
     const lista = [...estado.materiais].sort((a, b) => b.criado - a.criado);
     html = `<h3>Seus materiais</h3><div class="lista">${lista.map((m) => {
       const t = estado.tarefas.find((x) => x.id === m.tarefaId);
       const rev = pendenciasRevisao(m);
-      const sub = [m.deTurma ? "👥 Turma" : null, m.materia, t && t.data ? `${TIPOS[t.tipo]} ${textoQuando(t.data).toLowerCase()}` : null, m.melhorNota != null ? `melhor nota: ${m.melhorNota}%` : null, rev ? `🔁 ${rev} para revisar` : null].filter(Boolean).join(" · ");
+      const sub = [m.deTurma ? "Turma" : null, m.materia, t && t.data ? `${TIPOS[t.tipo]} ${textoQuando(t.data).toLowerCase()}` : null, m.melhorNota != null ? `melhor nota: ${m.melhorNota}%` : null, rev ? `${rev} para revisar` : null].filter(Boolean).join(" · ");
       return `<button class="card material" data-mat="${m.id}" style="text-align:left;width:100%">
-        <div class="icone">${m.melhorNota >= 80 ? "🏆" : m.banco === "enem" ? "🎯" : m.banco === "duvida" ? "🙋" : m.banco ? "🏅" : iconeMateria(m.materia)}</div>
+        <div class="icone">${esc(m.banco === "enem" ? "EN" : m.banco === "duvida" ? "?" : m.banco ? "OL" : siglaMateria(m.materia))}</div>
         <div class="corpo"><div class="t">${esc(m.titulo)}</div><div class="pequeno">${esc(sub)}</div></div>
         <div style="color:var(--suave)">›</div></button>`;
     }).join("")}</div>`;
@@ -758,8 +758,9 @@ function renderMateriais() {
   $("#listaMateriais").innerHTML = html;
 }
 
-const ICONES = { "Matemática": "➗", "Português": "✍️", "Ciências": "🔬", "Física": "🧲", "Química": "🧪", "Biologia": "🧬", "História": "🏛️", "Geografia": "🌎", "Inglês": "🇬🇧", "Espanhol": "🇪🇸", "Redação": "📝", "Artes": "🎨", "Educação Física": "⚽", "Filosofia": "💭", "Sociologia": "👥" };
-function iconeMateria(m) { return ICONES[m] || "🧠"; }
+const ICONES = { "Matemática": "", "Português": "", "Ciências": "", "Física": "", "Química": "", "Biologia": "", "História": "", "Geografia": "", "Inglês": "", "Espanhol": "", "Redação": "", "Artes": "", "Educação Física": "", "Filosofia": "", "Sociologia": "" };
+function iconeMateria(m) { return ""; }
+function siglaMateria(m) { const t = String(m || "").trim(); return t ? t.slice(0, 2) : "?"; }
 
 $("#listaMateriais").addEventListener("click", (ev) => {
   const b = ev.target.closest("[data-mat]"); if (b) return abrirMaterial(b.dataset.mat);
@@ -785,10 +786,10 @@ function novoEstudo(tarefa) {
       <label class="campo">Fotos das páginas (${fotosEstudo.length}/6)</label>
       <div class="fotos">
         ${fotosEstudo.map((f, i) => `<div class="f"><img src="${f.preview}" alt="Página ${i + 1}"><button class="x" data-rm="${i}">✕</button></div>`).join("")}
-        ${fotosEstudo.length < 6 ? `<button class="f add" id="eCamera">📷<br>Tirar foto</button><button class="f add" id="eGaleria">🖼️<br>Da galeria</button>` : ""}
+        ${fotosEstudo.length < 6 ? `<button class="f add" id="eCamera">Tirar foto</button><button class="f add" id="eGaleria">Da galeria</button>` : ""}
       </div>
       <p class="pequeno">Dica: uma página por foto, reta, com boa luz. As fotos não ficam guardadas em lugar nenhum.</p>
-      <button class="botao primario" id="eGerar" ${fotosEstudo.length ? "" : "disabled"}>✨ Criar resumo, flashcards e simulado</button>`);
+      <button class="botao primario" id="eGerar" ${fotosEstudo.length ? "" : "disabled"}>Criar resumo, flashcards e simulado</button>`);
     document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { fotosEstudo.splice(+b.dataset.rm, 1); tarefa = tarefaSel(); desenhar(); });
     const cam = $("#eCamera"), gal = $("#eGaleria");
     if (cam) cam.onclick = () => { tarefa = tarefaSel(); $("#arquivoEstudoCamera").click(); };
@@ -858,17 +859,17 @@ function abrirMaterial(id, aba = "resumo") {
     <div class="topo"><b style="flex:1;margin-right:10px">${esc(m.titulo)}</b><button class="fechar" data-fechar>✕</button></div>
     <div class="pequeno">${esc([m.materia, t && t.data ? `${TIPOS[t.tipo]} ${textoQuando(t.data).toLowerCase()}` : ""].filter(Boolean).join(" · "))}</div>
     ${pendenciasRevisao(m) ? `<div class="aviso" style="display:flex;align-items:center;gap:8px;justify-content:space-between">
-      <span>🔁 ${m.erros && m.erros.length ? `${m.erros.length} ${m.erros.length === 1 ? "cartão" : "cartões"}` : ""}${m.erros && m.erros.length && m.quizErros && m.quizErros.length ? " e " : ""}${m.quizErros && m.quizErros.length ? `${m.quizErros.length} ${m.quizErros.length === 1 ? "questão" : "questões"}` : ""} para revisar</span>
+      <span>${m.erros && m.erros.length ? `${m.erros.length} ${m.erros.length === 1 ? "cartão" : "cartões"}` : ""}${m.erros && m.erros.length && m.quizErros && m.quizErros.length ? " e " : ""}${m.quizErros && m.quizErros.length ? `${m.quizErros.length} ${m.quizErros.length === 1 ? "questão" : "questões"}` : ""} para revisar</span>
       <button class="mini roxo" id="mRevisar">Revisar agora</button></div>` : ""}
     ${estado.turma && estado.turma.segredo && !m.deTurma ? (m.origem
-      ? `<div class="pequeno" style="margin-top:6px">👥 Enviado para a turma ${esc(estado.turma.nome)}</div>`
-      : `<button class="mini roxo" id="mTurma" style="margin-top:8px">📤 Enviar para a turma ${esc(estado.turma.nome)}</button>`) : ""}
-    ${m.deTurma ? `<div class="pequeno" style="margin-top:6px">👥 Material da turma${estado.turma ? " " + esc(estado.turma.nome) : ""}</div>` : ""}
+      ? `<div class="pequeno" style="margin-top:6px">Enviado para a turma ${esc(estado.turma.nome)}</div>`
+      : `<button class="mini roxo" id="mTurma" style="margin-top:8px">Enviar para a turma ${esc(estado.turma.nome)}</button>`) : ""}
+    ${m.deTurma ? `<div class="pequeno" style="margin-top:6px">Material da turma${estado.turma ? " " + esc(estado.turma.nome) : ""}</div>` : ""}
     <div class="abas">
-      <button data-aba="resumo">${m.banco ? "💡 Dicas" : "📄 Resumo"}</button>
-      ${m.banco ? "" : `<button data-aba="mapa">🗺️ Mapa</button>`}
-      ${m.flashcards.length ? `<button data-aba="flash">🃏 Cards</button>` : ""}
-      <button data-aba="quiz">✅ ${m.banco ? "Questões" : "Simulado"}</button>
+      <button data-aba="resumo">${m.banco ? "Dicas" : "Resumo"}</button>
+      ${m.banco ? "" : `<button data-aba="mapa">Mapa</button>`}
+      ${m.flashcards.length ? `<button data-aba="flash">Cards</button>` : ""}
+      <button data-aba="quiz">${m.banco ? "Questões" : "Simulado"}</button>
     </div>
     <div id="conteudoAba"></div>
     <button class="botao fantasma" id="mExcluir" style="margin-top:18px;font-size:14px">Apagar este material</button>`);
@@ -896,13 +897,13 @@ function mostrarAba(m, aba) {
   if (aba === "resumo") {
     if (!m.resumoVisto && m.resumo.length) { m.resumoVisto = true; salvar(); }
     c.innerHTML = m.resumo.length
-      ? `<button class="mini roxo" id="ouvirResumo" style="margin-bottom:8px">🔊 Ouvir o resumo</button>
+      ? `<button class="mini roxo" id="ouvirResumo" style="margin-bottom:8px">Ouvir o resumo</button>
          <div class="card"><ol class="resumo">${m.resumo.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>
          <div style="height:12px"></div><button class="botao secundario" id="irMapa">${m.banco ? "Resolver as questões →" : "Ver o mapa mental →"}</button>
          ${blocoCurtiu(m)}`
       : `<p class="vazio">Sem resumo neste material.</p>`;
     const b = $("#irMapa"); if (b) b.onclick = () => mostrarAba(m, m.banco ? "quiz" : "mapa");
-    const ov = $("#ouvirResumo"); if (ov) ov.onclick = () => alternarVoz([m.titulo, ...m.resumo], ov, "🔊 Ouvir o resumo");
+    const ov = $("#ouvirResumo"); if (ov) ov.onclick = () => alternarVoz([m.titulo, ...m.resumo], ov, "Ouvir o resumo");
     ligarCurtiu(m);
   }
   if (aba === "mapa") rodarMapa(m, c);
@@ -912,6 +913,7 @@ function mostrarAba(m, aba) {
 
 /* ---------- mapa mental (imagem) ---------- */
 function umEmoji(e) {
+  return "";
   const s = String(e || "").trim();
   if (!s || /[A-Za-z0-9À-ú]/.test(s)) return "";
   if (window.Intl && Intl.Segmenter) {
@@ -952,7 +954,7 @@ function validarMapa(x, titulo) {
 }
 
 // Sem internet / modo prévia: monta um mapa simples a partir do material
-const ICONES_RAMO = ["💡", "📌", "🔎", "⭐", "🧩", "✅"];
+const ICONES_RAMO = ["", "", "", "", "", ""];
 function mapaLocal(m) {
   const curto = (t, n) => { const p = String(t).split(/\s+/); return p.length > n ? p.slice(0, n).join(" ") + "…" : p.join(" "); };
   const base = m.flashcards.length >= 3
@@ -960,7 +962,7 @@ function mapaLocal(m) {
     : m.resumo.slice(0, 6).map((t) => { const [a, ...b] = t.split(/:\s+|\.\s+/); return { titulo: curto(a, 4), itens: [curto(b.join(". ") || t, 10)] }; });
   return {
     centro: curto(m.titulo, 5), icone: iconeMateria(m.materia), foto: "", macete: "",
-    ramos: base.map((r, i) => ({ titulo: r.titulo, icone: ICONES_RAMO[i % 6], foto: "", dado: null, itens: r.itens.map((t) => ({ texto: t, icone: "👉" })) })),
+    ramos: base.map((r, i) => ({ titulo: r.titulo, icone: ICONES_RAMO[i % 6], foto: "", dado: null, itens: r.itens.map((t) => ({ texto: t, icone: "" })) })),
   };
 }
 
@@ -1129,14 +1131,14 @@ function desenharMapa(mapa, fotos = {}) {
   if (maceteH) {
     const my = TOPO + corpoH + 40;
     macete = `<rect x="${M}" y="${my}" width="${W - 2 * M}" height="${maceteH}" rx="24" fill="#EEEAFF" stroke="#5B3DF5" stroke-width="2.5" stroke-dasharray="10 8"/>
-<text x="${M + 64}" y="${my + 62}" text-anchor="middle" font-size="44">🧠</text>
+<text x="${M + 64}" y="${my + 62}" text-anchor="middle" font-size="44"></text>
 <text x="${M + 120}" y="${my + 36}" font-size="18" font-weight="800" fill="#5B3DF5" letter-spacing="1">MACETE PRA NÃO ESQUECER</text>` +
       maceteL.map((t, j) => `<text x="${M + 120}" y="${my + 72 + 36 * j}" font-size="26" font-weight="700" fill="#1D1B2C">${xml(t)}</text>`).join("");
   }
 
   svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONTE_SVG}">
 <rect width="${W}" height="${H}" fill="#FFFFFF"/>
-<text x="${M}" y="52" font-size="26" font-weight="800" fill="#5B3DF5">🗺️ Mapa mental</text>
+<text x="${M}" y="52" font-size="26" font-weight="800" fill="#5B3DF5">Mapa mental</text>
 ${ligacoes}${caixas}${centro}${macete}
 ${temFoto ? `<text x="${M}" y="${H - 26}" font-size="17" font-weight="600" fill="#9A96AE">Fotos: Wikipédia / Wikimedia Commons</text>` : ""}
 <text x="${W - M}" y="${H - 26}" text-anchor="end" font-size="20" font-weight="700" fill="#9A96AE">Feito com Estudaí</text>
@@ -1184,9 +1186,8 @@ function nomeArquivo(t) {
 async function rodarMapa(m, c) {
   if (!m.mapa) {
     c.innerHTML = `<div class="card" style="text-align:center">
-        <div style="font-size:40px">🗺️</div>
         <p>Transforme o resumo num mapa mental em forma de imagem, pra revisar rapidinho ou mandar pros amigos.</p>
-        <button class="botao primario" id="mCriar" ${m.resumo.length ? "" : "disabled"}>✨ Criar mapa mental</button>
+        <button class="botao primario" id="mCriar" ${m.resumo.length ? "" : "disabled"}>Criar mapa mental</button>
       </div>`;
     const b = $("#mCriar"); if (!b) return;
     b.onclick = async () => {
@@ -1207,14 +1208,14 @@ async function rodarMapa(m, c) {
     return;
   }
   m.mapa = validarMapa(m.mapa, m.titulo) || m.mapa; // normaliza mapas antigos
-  c.innerHTML = `<div class="mapa-caixa" id="mapaCaixa"><div class="vazio">🎨 Buscando fotos e desenhando…</div></div>
+  c.innerHTML = `<div class="mapa-caixa" id="mapaCaixa"><div class="vazio">Buscando fotos e desenhando…</div></div>
     <p class="pequeno" style="text-align:center">Toque na imagem para ampliar.</p>
     <div class="linha">
-      <button class="botao primario" id="mBaixar">⬇️ Baixar imagem</button>
-      ${navigator.share ? `<button class="botao secundario" id="mShare">📤 Enviar</button>` : ""}
+      <button class="botao primario" id="mBaixar">Baixar imagem</button>
+      ${navigator.share ? `<button class="botao secundario" id="mShare">Enviar</button>` : ""}
     </div>
     <div style="height:8px"></div>
-    <button class="botao fantasma" id="mRefazer" style="font-size:14px">🔄 Fazer outro mapa</button>
+    <button class="botao fantasma" id="mRefazer" style="font-size:14px">Fazer outro mapa</button>
     ${blocoCurtiu(m)}`;
   ligarCurtiu(m);
   let blob;
@@ -1298,8 +1299,8 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 function abrirRestaurar() {
   abrirModal(`
-    <div class="topo"><b>Usar em outro celular 🔄</b><button class="fechar" data-fechar>✕</button></div>
-    <p class="pequeno" style="margin-top:0">Digite o código de recuperação que aparece em ⚙️ no celular antigo. Sua agenda, cronograma e materiais vêm para cá.</p>
+    <div class="topo"><b>Usar em outro celular</b><button class="fechar" data-fechar>✕</button></div>
+    <p class="pequeno" style="margin-top:0">Digite o código de recuperação que aparece em Conta, no celular antigo. Sua agenda, cronograma e materiais vêm para cá.</p>
     <input type="text" id="rcCodigo" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="font-size:20px;letter-spacing:2px;text-align:center">
     <div style="height:12px"></div>
     <button class="botao primario" id="rcIr">Recuperar meus dados</button>`);
@@ -1316,7 +1317,7 @@ function abrirRestaurar() {
       const d = r.dados;
       estado = { tarefas: [], materiais: [], rotina: null, feitosCrono: {}, ...d, conta: { codigo, ultimoBackup: r.atualizado }, boasVindas: true };
       salvarLocal();
-      toast("Pronto! Seus dados voltaram 🎉", 2500);
+      toast("Pronto! Seus dados voltaram ", 2500);
       setTimeout(() => location.reload(), 900);
     } catch (e) { toast(e.message, 3500); $("#rcIr").disabled = false; }
   };
@@ -1357,14 +1358,14 @@ async function sincronizarTurma(avisar = true) {
   if (!estado.turma.segredo) rpc("estudai_turma_presenca", { p_codigo: estado.turma.codigo, p_aluno: contaCodigo() }).catch(() => {});
   if (avisar && (novas || mats.novos)) {
     const partes = [novas ? `${novas} ${novas === 1 ? "atividade nova" : "atividades novas"}` : "", mats.novos ? `${mats.novos} ${mats.novos === 1 ? "material" : "materiais"} para estudar` : ""].filter(Boolean);
-    toast(`📥 ${partes.join(" e ")} da turma ${t.nome}`, 3500);
+    toast(`${partes.join(" e ")} da turma ${t.nome}`, 3500);
   }
   return novas + mats.novos;
 }
 
 function abrirEntrarTurma(codigoInicial = "") {
   abrirModal(`
-    <div class="topo"><b>Entrar na turma 👥</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Entrar na turma</b><button class="fechar" data-fechar>✕</button></div>
     <p class="pequeno" style="margin-top:0">Peça o código ao professor ou ao representante. As provas e trabalhos que eles publicarem aparecem sozinhos na sua agenda.</p>
     <input type="text" id="etCodigo" value="${esc(codigoInicial)}" placeholder="Ex.: K7Q2MZ" maxlength="8" autocapitalize="characters" autocomplete="off" style="font-size:22px;letter-spacing:3px;text-align:center">
     <div style="height:12px"></div>
@@ -1382,14 +1383,14 @@ function abrirEntrarTurma(codigoInicial = "") {
       salvar(); fecharModal();
       const novas = await sincronizarTurma(false);
       irPara("agenda");
-      toast(`Você entrou na turma ${t.nome} ✅${novas ? ` · ${novas} ${novas === 1 ? "atividade" : "atividades"} na agenda` : ""}`, 3500);
+      toast(`Você entrou na turma ${t.nome} ${novas ? ` · ${novas} ${novas === 1 ? "atividade" : "atividades"} na agenda` : ""}`, 3500);
     } catch (e) { toast(e.message, 3500); $("#etIr").disabled = false; }
   };
 }
 
 function abrirCriarTurma() {
   abrirModal(`
-    <div class="topo"><b>Criar turma 🧑‍🏫</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Criar turma</b><button class="fechar" data-fechar>✕</button></div>
     <p class="pequeno" style="margin-top:0">Para o professor ou o representante. Você tira foto do quadro uma vez e toda a turma recebe as provas e trabalhos.</p>
     <label class="campo">Nome da turma</label>
     <input type="text" id="ctNome" maxlength="60" placeholder="Ex.: 8º ano A">
@@ -1407,11 +1408,11 @@ function abrirCriarTurma() {
       estado.boasVindas = true;
       salvar();
       abrirModal(`
-        <div class="topo"><b>Turma criada! 🎉</b><button class="fechar" data-fechar>✕</button></div>
+        <div class="topo"><b>Turma criada!</b><button class="fechar" data-fechar>✕</button></div>
         <p>Passe este código para a turma <b>${esc(r.nome)}</b>:</p>
         <div style="font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;margin:10px 0;color:var(--roxo)">${esc(r.codigo)}</div>
-        <button class="botao primario" id="ctShare">📤 Mandar no grupo da turma</button>
-        <p class="pequeno">Agora, quando você fotografar o quadro e salvar, vai aparecer a opção <b>"Enviar também para a turma"</b>. Os materiais de estudo também têm o botão <b>"📤 Enviar para a turma"</b>, e em ⚙️ você vê os resultados dos simulados (sem identificar ninguém). Só este celular pode publicar (o acesso vai junto no seu código de recuperação).</p>`);
+        <button class="botao primario" id="ctShare">Mandar no grupo da turma</button>
+        <p class="pequeno">Agora, quando você fotografar o quadro e salvar, vai aparecer a opção <b>"Enviar também para a turma"</b>. Os materiais de estudo também têm o botão <b>"Enviar para a turma"</b>, e em você vê os resultados dos simulados (sem identificar ninguém). Só este celular pode publicar (o acesso vai junto no seu código de recuperação).</p>`);
       $("#ctShare").onclick = compartilharTurma;
     } catch (e) { toast(e.message, 3500); $("#ctIr").disabled = false; }
   };
@@ -1423,7 +1424,7 @@ async function publicarNaTurma(tarefas) {
     const ids = await rpc("estudai_turma_publicar", { p_codigo: t.codigo, p_segredo: t.segredo, p_tarefas: tarefas.map(({ tipo, materia, titulo, data, detalhes }) => ({ tipo, materia, titulo, data, detalhes })) });
     tarefas.forEach((x, i) => { if (ids[i]) x.origem = ids[i]; });
     salvar();
-    toast(`📤 Enviado para a turma ${t.nome}`, 3000);
+    toast(`Enviado para a turma ${t.nome}`, 3000);
     return true;
   } catch (e) { toast("Não consegui enviar para a turma: " + e.message, 4000); return false; }
 }
@@ -1439,7 +1440,7 @@ async function publicarMaterialNaTurma(m) {
       p_tarefa_origem: tarefa && tarefa.origem ? tarefa.origem : null,
     });
     m.origem = id; salvar();
-    toast(`📤 Material enviado para a turma ${t.nome}`, 3000);
+    toast(`Material enviado para a turma ${t.nome}`, 3000);
     return true;
   } catch (e) { toast("Não consegui enviar: " + e.message, 4000); return false; }
 }
@@ -1478,7 +1479,7 @@ async function abrirPainelTurma() {
   parar();
   const cor = (v) => v == null ? "var(--suave)" : v >= 70 ? "#087f5b" : v >= 50 ? "#b35c00" : "var(--vermelho)";
   abrirModal(`
-    <div class="topo"><b>Resultados · ${esc(p.nome)} 📊</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Resultados · ${esc(p.nome)}</b><button class="fechar" data-fechar>✕</button></div>
     <div class="linha">
       <div class="card" style="text-align:center"><div style="font-size:26px;font-weight:800">${p.membros}</div><div class="pequeno">alunos na turma</div></div>
       <div class="card" style="text-align:center"><div style="font-size:26px;font-weight:800">${p.ativos_7d}</div><div class="pequeno">usaram nos últimos 7 dias</div></div>
@@ -1502,7 +1503,7 @@ async function abrirPainelTurma() {
             <p class="pequeno" style="margin-top:8px">As questões com menos acerto aparecem primeiro: são boas para revisar em sala.</p>` : ""}`
         : `<p class="pequeno" style="margin:6px 0 0">Aguardando pelo menos 3 alunos para mostrar as notas.</p>`}
       </div>`).join("")
-    : `<div class="vazio"><div class="em">📭</div><p>Nenhum material enviado ainda.<br>Crie um material em Estudar e toque em "📤 Enviar para a turma".</p></div>`}`);
+    : `<div class="vazio"><p>Nenhum material enviado ainda.<br>Crie um material em Estudar e toque em "Enviar para a turma".</p></div>`}`);
 }
 
 /* ---------- revisão inteligente: cartões e questões que o aluno errou ---------- */
@@ -1537,7 +1538,7 @@ async function ativarAvisos() {
     await fazerBackup();
     await rpc("estudai_push_salvar", { p_codigo: contaCodigo(), p_sub: sub.toJSON(), p_hora: av.hora, p_diario: av.diario, p_ativo: true });
     av.ativo = true; av.perguntado = true; salvar();
-    reg.showNotification("Avisos ligados ✅", { body: `Vou te avisar por volta das ${av.hora}h quando tiver prova ou trabalho chegando.`, icon: "/icon-192.png", badge: "/icon-192.png" });
+    reg.showNotification("Avisos ligados ", { body: `Vou te avisar por volta das ${av.hora}h quando tiver prova ou trabalho chegando.`, icon: "/icon-192.png", badge: "/icon-192.png" });
     return true;
   } catch (e) { toast("Não consegui ligar os avisos: " + e.message, 4500); return false; }
 }
@@ -1568,24 +1569,24 @@ function perguntarAvisos() {
   if (av.ativo || av.perguntado || !ONLINE_DE_VERDADE) return;
   av.perguntado = true; salvar();
   abrirModal(`
-    <div class="topo"><b>Quer que eu te avise? 🔔</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Quer que eu te avise?</b><button class="fechar" data-fechar>✕</button></div>
     <p>Eu mando <b>um aviso por dia, no máximo</b>, só quando tiver prova, trabalho ou dever chegando. Ex.: <i>"Prova de Matemática amanhã. Que tal fazer o simulado?"</i></p>
     ${ehIphone() && !appInstalado() ? `<p class="pequeno">No iPhone, os avisos só funcionam com o app na tela inicial: toque em Compartilhar → "Adicionar à Tela de Início" e abra o Estudaí por lá.</p>` : ""}
     <button class="botao primario" id="paSim">Sim, me avise</button>
     <button class="botao fantasma" data-fechar>Agora não</button>`);
-  $("#paSim").onclick = async () => { fecharModal(); if (await ativarAvisos()) toast("Avisos ligados ✅"); };
+  $("#paSim").onclick = async () => { fecharModal(); if (await ativarAvisos()) toast("Avisos ligados "); };
 }
 
-/* ---------- tela ⚙️ (conta, turma, avisos) ---------- */
+/* ---------- tela (conta, turma, avisos) ---------- */
 function abrirConta() {
   const av = confAvisos();
   const t = estado.turma;
   const ult = estado.conta && estado.conta.ultimoBackup ? new Date(estado.conta.ultimoBackup).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : null;
   abrirModal(`
-    <div class="topo"><b>Minha conta ⚙️</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Minha conta</b><button class="fechar" data-fechar>✕</button></div>
 
     <div class="card">
-      <b>🔔 Avisos no celular</b>
+      <b>Avisos no celular</b>
       <p class="pequeno" style="margin:4px 0 8px">No máximo 1 por dia, quando tiver prova, trabalho ou dever chegando.</p>
       ${av.ativo
         ? `<div class="linha" style="align-items:center">
@@ -1594,24 +1595,24 @@ function abrirConta() {
            </div>
            <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="avDiario" ${av.diario ? "checked" : ""} style="width:auto"> Lembrete de estudo nos dias sem prova (se tiver cronograma)</label>
            <div class="acoes"><button class="mini" id="avTeste">Testar aviso</button><button class="mini" id="avDesligar">Desligar avisos</button></div>`
-        : `<button class="botao primario" id="avLigar">🔔 Ligar avisos</button>
+        : `<button class="botao primario" id="avLigar">Ligar avisos</button>
            ${ehIphone() && !appInstalado() ? `<p class="pequeno">No iPhone, primeiro adicione à tela inicial (Compartilhar → "Adicionar à Tela de Início") e abra o app por lá.</p>` : ""}`}
     </div>
     <div style="height:10px"></div>
 
     <div class="card">
-      <b>👥 Minha turma</b>
+      <b>Minha turma</b>
       ${t
         ? `<p style="margin:6px 0">${esc(t.nome)} · código <b>${esc(t.codigo)}</b>${t.segredo ? "<br><span class='pequeno'>Você publica nesta turma.</span>" : ""}</p>
-           ${t.segredo ? `<button class="botao primario" id="tuPainel" style="margin:6px 0 4px;min-height:44px;padding:10px">📊 Ver resultados da turma</button>` : ""}
-           <div class="acoes"><button class="mini roxo" id="tuShare">📤 Convidar</button><button class="mini" id="tuSync">🔄 Atualizar</button><button class="mini" id="tuSair">Sair da turma</button></div>`
+           ${t.segredo ? `<button class="botao primario" id="tuPainel" style="margin:6px 0 4px;min-height:44px;padding:10px">Ver resultados da turma</button>` : ""}
+           <div class="acoes"><button class="mini roxo" id="tuShare">Convidar</button><button class="mini" id="tuSync">Atualizar</button><button class="mini" id="tuSair">Sair da turma</button></div>`
         : `<p class="pequeno" style="margin:4px 0 8px">Receba as provas e trabalhos que o professor ou o representante publicar.</p>
            <div class="acoes"><button class="mini roxo" id="tuEntrar">Entrar com código</button><button class="mini" id="tuCriar">Sou professor / representante</button></div>`}
     </div>
     <div style="height:10px"></div>
 
     <div class="card">
-      <b>🔑 Código de recuperação</b>
+      <b>Código de recuperação</b>
       <p class="pequeno" style="margin:4px 0 8px">Guarde este código. Se trocar de celular ou apagar o app, é com ele que você recupera agenda, cronograma e materiais. Não precisa de e-mail nem senha.</p>
       ${ONLINE_DE_VERDADE
         ? `<div style="font-size:24px;font-weight:800;letter-spacing:3px;text-align:center;color:var(--roxo)">${esc(contaCodigo())}</div>
@@ -1624,25 +1625,25 @@ function abrirConta() {
 
   const re = () => abrirConta();
   if ($("#avLigar")) $("#avLigar").onclick = async () => { if (await ativarAvisos()) re(); };
-  if ($("#avHora")) $("#avHora").onchange = async (e) => { av.hora = +e.target.value; salvar(); await atualizarAvisos(); toast(`Avisos às ${av.hora}h ✅`); };
+  if ($("#avHora")) $("#avHora").onchange = async (e) => { av.hora = +e.target.value; salvar(); await atualizarAvisos(); toast(`Avisos às ${av.hora}h `); };
   if ($("#avDiario")) $("#avDiario").onchange = async (e) => { av.diario = e.target.checked; salvar(); await atualizarAvisos(); };
   if ($("#avTeste")) $("#avTeste").onclick = async () => {
     const reg = await navigator.serviceWorker.ready;
-    reg.showNotification("📚 Prova de Matemática amanhã", { body: "Assim chegam os avisos do Estudaí.", icon: "/icon-192.png", badge: "/icon-192.png" });
+    reg.showNotification("Prova de Matemática amanhã", { body: "Assim chegam os avisos do Estudaí.", icon: "/icon-192.png", badge: "/icon-192.png" });
   };
   if ($("#avDesligar")) $("#avDesligar").onclick = async () => { await desativarAvisos(); toast("Avisos desligados"); re(); };
   if ($("#tuEntrar")) $("#tuEntrar").onclick = () => abrirEntrarTurma();
   if ($("#tuCriar")) $("#tuCriar").onclick = abrirCriarTurma;
   if ($("#tuShare")) $("#tuShare").onclick = compartilharTurma;
   if ($("#tuPainel")) $("#tuPainel").onclick = abrirPainelTurma;
-  if ($("#tuSync")) $("#tuSync").onclick = async () => { const n = await sincronizarTurma(false); toast(n ? `📥 ${n} ${n === 1 ? "atividade nova" : "atividades novas"}` : "Nada novo na turma"); };
+  if ($("#tuSync")) $("#tuSync").onclick = async () => { const n = await sincronizarTurma(false); toast(n ? `${n} ${n === 1 ? "atividade nova" : "atividades novas"}` : "Nada novo na turma"); };
   if ($("#tuSair")) $("#tuSair").onclick = () => {
     if (t.segredo && !confirm("Se sair, este celular perde o acesso para publicar nesta turma. Sair mesmo?")) return;
     if (!t.segredo && !confirm("Sair da turma? As atividades que já estão na agenda continuam.")) return;
     estado.turma = null; salvar(); re();
   };
-  if ($("#cdCopiar")) $("#cdCopiar").onclick = () => { navigator.clipboard?.writeText(contaCodigo()).then(() => toast("Código copiado ✅"), () => toast(contaCodigo())); };
-  if ($("#cdBackup")) $("#cdBackup").onclick = async () => { try { await fazerBackup(); toast("Backup feito ✅"); re(); } catch (e) { toast(e.message, 3500); } };
+  if ($("#cdCopiar")) $("#cdCopiar").onclick = () => { navigator.clipboard?.writeText(contaCodigo()).then(() => toast("Código copiado "), () => toast(contaCodigo())); };
+  if ($("#cdBackup")) $("#cdBackup").onclick = async () => { try { await fazerBackup(); toast("Backup feito "); re(); } catch (e) { toast(e.message, 3500); } };
   $("#cdRestaurar").onclick = abrirRestaurar;
 }
 
@@ -1651,13 +1652,12 @@ function boasVindas() {
   if (estado.boasVindas || estado.tarefas.length || estado.materiais.length) return;
   abrirModal(`
     <div style="text-align:center;padding:6px 0 2px">
-      <div style="font-size:54px">📚</div>
       <div style="font-size:24px;font-weight:800;margin-top:4px">Oi! Eu sou o Estudaí</div>
       <p>Tire uma foto da agenda ou do quadro e eu anoto suas provas e trabalhos com as datas. Leva 30 segundos.</p>
     </div>
-    <button class="botao primario" id="bvFoto">📷 Tirar foto da agenda</button>
+    <button class="botao primario" id="bvFoto">Tirar foto da agenda</button>
     <div style="height:8px"></div>
-    <button class="botao secundario" id="bvTurma">👥 Tenho o código da turma</button>
+    <button class="botao secundario" id="bvTurma">Tenho o código da turma</button>
     <button class="link" id="bvRestaurar" style="display:block;margin:10px auto 0">Já uso em outro celular</button>
     <button class="link" data-fechar style="display:block;margin:0 auto;color:var(--suave)">Só quero dar uma olhada</button>`);
   estado.boasVindas = true; salvarLocal();
@@ -1690,11 +1690,11 @@ function registrarUso(evento, detalhe = "") {
 window.addEventListener("appinstalled", () => registrarUso("instalou"));
 
 /* ---------- feedback ---------- */
-const AREAS_FEEDBACK = [["geral", "O app todo"], ["agenda", "Agenda por foto"], ["cronograma", "Cronograma"], ["resumo", "Resumo"], ["mapa", "Mapa mental"], ["flashcards", "Flashcards"], ["simulado", "Simulado"], ["enem", "ENEM / Olimpíadas"], ["ideia", "💡 Ideia nova"], ["problema", "🐞 Deu erro"]];
-const CARINHAS = ["😡", "😕", "😐", "🙂", "😍"];
+const AREAS_FEEDBACK = [["geral", "O app todo"], ["agenda", "Agenda por foto"], ["cronograma", "Cronograma"], ["resumo", "Resumo"], ["mapa", "Mapa mental"], ["flashcards", "Flashcards"], ["simulado", "Simulado"], ["enem", "ENEM / Olimpíadas"], ["ideia", "Ideia nova"], ["problema", "Deu erro"]];
+const CARINHAS = ["1", "2", "3", "4", "5"];
 
 function blocoCurtiu(m) {
-  return `<div class="curtiu"><span>Esse material ficou bom?</span><span class="bt"><button data-curtiu="5" aria-label="Gostei">👍</button><button data-curtiu="2" aria-label="Não gostei">👎</button></span></div>`;
+  return `<div class="curtiu"><span>Esse material ficou bom?</span><span class="bt"><button data-curtiu="5" >Sim</button><button data-curtiu="2">Não</button></span></div>`;
 }
 function ligarCurtiu(m) {
   document.querySelectorAll("[data-curtiu]").forEach((b) => b.onclick = () =>
@@ -1704,7 +1704,7 @@ function ligarCurtiu(m) {
 function abrirFeedback(op = {}) {
   let nota = op.nota || null, area = op.area || "geral";
   abrirModal(`
-    <div class="topo"><b>Sua opinião 💬</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Sua opinião</b><button class="fechar" data-fechar>✕</button></div>
     <p class="pequeno" style="margin-top:0">O Estudaí está em teste. O que você disser ajuda a deixar o app melhor!</p>
     ${op.contexto ? `<div class="pequeno"><b>Sobre:</b> ${esc(op.contexto)}</div>` : ""}
     <label class="campo">O que você está achando?</label>
@@ -1725,13 +1725,13 @@ function abrirFeedback(op = {}) {
   });
   $("#fbEnviar").onclick = async () => {
     const texto = $("#fbTexto").value.trim();
-    if (!nota && !texto) { toast("Escolha uma carinha ou escreva algo 🙂"); return; }
+    if (!nota && !texto) { toast("Escolha uma carinha ou escreva algo "); return; }
     const item = { nota, area, texto, nome: $("#fbNome").value.trim(), contexto: op.contexto || "" };
     $("#fbEnviar").disabled = true;
     const ok = await enviarFeedback(item);
     if (typeof ok === "string") { $("#fbEnviar").disabled = false; toast(ok, 4000); return; }
     fecharModal();
-    toast(ok ? "Valeu pela opinião! 💜" : "Valeu! Vou enviar assim que tiver internet. 💜", 3200);
+    toast(ok ? "Valeu pela opinião! " : "Valeu! Vou enviar assim que tiver internet. ", 3200);
     if (op.voltar) op.voltar();
   };
 }
@@ -1783,11 +1783,11 @@ function abrirBanco(tipo) {
   const enem = tipo === "enem";
   let fonteEnem = "reais";
   abrirModal(`
-    <div class="topo"><b>${enem ? "🎯 Questões do ENEM" : "🏅 Olimpíadas"}</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>${enem ? "Questões do ENEM" : "Olimpíadas"}</b><button class="fechar" data-fechar>✕</button></div>
     ${enem
       ? `<div class="chips" style="margin-bottom:4px">
-           <button data-fonte="reais" class="ativo">📚 Questões reais</button>
-           <button data-fonte="ia">✨ Parecidas (IA)</button>
+           <button data-fonte="reais" class="ativo">Questões reais</button>
+           <button data-fonte="ia">Parecidas (IA)</button>
          </div>
          <p class="pequeno" id="bExplica"></p>
          <label class="campo">Área</label><select id="bArea">${AREAS_ENEM.map(([k, a]) => `<option value="${k}">${esc(a)}</option>`).join("")}</select>
@@ -1803,14 +1803,14 @@ function abrirBanco(tipo) {
     <label class="campo">Quantas questões?</label>
     <select id="bQtd"><option>5</option><option selected>10</option><option>15</option></select>
     <div style="height:12px"></div>
-    <button class="botao primario" id="bGerar">${enem ? "📚 Buscar questões" : "✨ Gerar banco de questões"}</button>`);
+    <button class="botao primario" id="bGerar">${enem ? "Buscar questões" : "Gerar banco de questões"}</button>`);
 
   if (enem) {
     const explica = () => {
       $("#bExplica").textContent = fonteEnem === "reais"
         ? "Questões oficiais do ENEM (2009 a 2023), com ano, número e gabarito oficial. A IA explica a resposta."
         : "A IA cria questões novas parecidas com questões reais do ENEM e mostra em qual questão cada uma foi inspirada.";
-      $("#bGerar").textContent = fonteEnem === "reais" ? "📚 Buscar questões" : "✨ Gerar questões parecidas";
+      $("#bGerar").textContent = fonteEnem === "reais" ? "Buscar questões" : "Gerar questões parecidas";
     };
     document.querySelectorAll("[data-fonte]").forEach((b) => b.onclick = () => {
       fonteEnem = b.dataset.fonte;
@@ -1880,7 +1880,7 @@ function rodarFlashcards(m, c, fila) {
       registrarUso("flashcards_fim", `${acertos}/${fila.length}`);
       if (!m.cardsFeitos) { m.cardsFeitos = true; salvar(); }
       c.innerHTML = `<div class="card placar"><div class="n">${acertos}/${fila.length}</div>
-        <p>${errei.length ? `Você ainda está aprendendo ${errei.length} ${errei.length === 1 ? "cartão" : "cartões"}.` : "Você sabe todos! 🎉"}</p></div>
+        <p>${errei.length ? `Você ainda está aprendendo ${errei.length} ${errei.length === 1 ? "cartão" : "cartões"}.` : "Você sabe todos! "}</p></div>
         <div style="height:12px"></div>
         ${errei.length ? `<button class="botao primario" id="fRepetir">Repetir só os que errei</button><div style="height:8px"></div>` : ""}
         <button class="botao secundario" id="fQuiz">Fazer o simulado →</button>`;
@@ -1897,8 +1897,8 @@ function rodarFlashcards(m, c, fila) {
         <div class="lado verso">${esc(card.verso)}</div>
       </div></div>
       <div class="linha" id="fBotoes" style="visibility:hidden">
-        <button class="botao" style="background:var(--vermelho-claro);color:var(--vermelho)" id="fErrei">😕 Errei</button>
-        <button class="botao" style="background:var(--verde-claro);color:#087f5b" id="fSabia">😎 Sabia</button>
+        <button class="botao" style="background:var(--vermelho-claro);color:var(--vermelho)" id="fErrei">Errei</button>
+        <button class="botao" style="background:var(--verde-claro);color:#087f5b" id="fSabia">Sabia</button>
       </div>`;
     $("#flash").onclick = () => { $("#flash").classList.toggle("virado"); $("#fBotoes").style.visibility = "visible"; };
     $("#fErrei").onclick = () => { errei.push(fila[pos]); m.erros = [...new Set([...(m.erros || []), fila[pos]])]; salvar(); pos++; passo(); };
@@ -1930,11 +1930,11 @@ function rodarQuiz(m, c) {
       if (m.relampago) { m.aoTerminar(respostas, nota); return; }
       const recorde = m.melhorNota == null || nota > m.melhorNota;
       if (recorde) { m.melhorNota = nota; salvar(); }
-      const frase = nota >= 90 ? "Pronto pra prova! 🏆" : nota >= 70 ? "Muito bom! Revise os erros e vai com tudo 💪" : nota >= 50 ? "Tá no caminho. Revê os flashcards e tenta de novo 📚" : "Calma, estudar é isso mesmo. Lê o resumo e tenta de novo 🙂";
+      const frase = nota >= 90 ? "Pronto pra prova! " : nota >= 70 ? "Muito bom! Revise os erros e vai com tudo " : nota >= 50 ? "Tá no caminho. Revê os flashcards e tenta de novo " : "Calma, estudar é isso mesmo. Lê o resumo e tenta de novo ";
       c.innerHTML = `<div class="card placar"><div class="n">${nota}%</div><p><b>${acertos} de ${m.quiz.length}</b> certas${recorde && pos > 0 ? " · novo recorde!" : ""}</p><p>${frase}</p></div>
         <div style="height:12px"></div><button class="botao primario" id="qDeNovo">Fazer de novo</button>
-        ${m.banco && m.banco !== "duvida" ? `<div style="height:8px"></div><button class="botao secundario" id="qMais">➕ Gerar mais questões</button>` : ""}
-        ${m.banco === "duvida" ? `<div style="height:8px"></div><button class="botao secundario" id="qDuvida">🙋 Tirar outra dúvida</button>` : ""}
+        ${m.banco && m.banco !== "duvida" ? `<div style="height:8px"></div><button class="botao secundario" id="qMais">Gerar mais questões</button>` : ""}
+        ${m.banco === "duvida" ? `<div style="height:8px"></div><button class="botao secundario" id="qDuvida">Tirar outra dúvida</button>` : ""}
         ${blocoCurtiu(m)}`;
       $("#qDeNovo").onclick = () => rodarQuiz(m, c);
       const mais = $("#qMais"); if (mais) mais.onclick = () => abrirBanco(m.banco === "enem" ? "enem" : "olimpiada");
@@ -1949,7 +1949,7 @@ function rodarQuiz(m, c) {
     c.innerHTML = `
       <div class="pequeno">Pergunta ${pos + 1} de ${m.quiz.length} · ${acertos} certas</div>
       <div class="progresso"><div style="width:${(pos / m.quiz.length) * 100}%"></div></div>
-      ${q.fonte ? `<div style="margin-top:10px"><span class="tag ${/^Parecida/.test(q.fonte) ? "trabalho" : "prova"}">📌 ${esc(q.fonte)}</span></div>` : ""}
+      ${q.fonte ? `<div style="margin-top:10px"><span class="tag ${/^Parecida/.test(q.fonte) ? "trabalho" : "prova"}">${esc(q.fonte)}</span></div>` : ""}
       ${q.contexto ? `<div class="card texto-base" style="margin-top:8px">${mdSimples(q.contexto)}</div>` : ""}
       <div class="card" style="margin-top:8px;white-space:pre-wrap;font-size:${q.pergunta.length > 220 ? 16 : 17}px;font-weight:${q.pergunta.length > 220 ? 500 : 700}">${esc(q.pergunta)}</div>
       <div id="qOpcoes">${ordem.map((i, k) => `<button class="opcao" data-op="${i}">${"ABCDEF"[k] || k + 1}) ${esc(q.opcoes[i])}${img(i)}</button>`).join("")}</div>
@@ -1964,7 +1964,7 @@ function rodarQuiz(m, c) {
         else if (+x.dataset.op === esc_) x.classList.add("errada");
       });
       $("#qDepois").innerHTML = `
-        <div class="explica"><b>${certo ? "✅ Acertou!" : "❌ Não foi dessa vez."}</b> ${esc(q.explicacao)}</div>
+        <div class="explica"><b>${certo ? "Acertou!" : "Não foi dessa vez."}</b> ${esc(q.explicacao)}</div>
         <button class="botao primario" id="qProx">${pos + 1 < m.quiz.length ? "Próxima →" : "Ver resultado"}</button>`;
       $("#qProx").onclick = () => { pos++; passo(); };
     });
@@ -1980,15 +1980,15 @@ function abrirDuvida() {
   fotoDuvida = null;
   const desenhar = (texto = "") => {
     abrirModal(`
-      <div class="topo"><b>Tira-dúvida 🙋</b><button class="fechar" data-fechar>✕</button></div>
+      <div class="topo"><b>Tira-dúvida</b><button class="fechar" data-fechar>✕</button></div>
       <p class="pequeno" style="margin-top:0">Travou num exercício? Tire uma foto e eu te ajudo a resolver <b>passo a passo</b>, sem só entregar a resposta.</p>
       ${fotoDuvida
         ? `<div class="fotos"><div class="f"><img src="${fotoDuvida.preview}" alt="Exercício"><button class="x" id="dRm">✕</button></div></div>`
-        : `<div class="linha"><button class="botao secundario" id="dCamera">📷 Tirar foto</button><button class="botao secundario" id="dGaleria">🖼️ Galeria</button></div>`}
+        : `<div class="linha"><button class="botao secundario" id="dCamera">Tirar foto</button><button class="botao secundario" id="dGaleria">Galeria</button></div>`}
       <label class="campo">Ou escreva sua dúvida (opcional)</label>
       <textarea id="dTexto" maxlength="1500" placeholder="Ex.: não entendi como achar o x em 3x + 5 = 20">${esc(texto)}</textarea>
       <div style="height:12px"></div>
-      <button class="botao primario" id="dIr">✨ Me ajuda a resolver</button>`);
+      <button class="botao primario" id="dIr">Me ajuda a resolver</button>`);
     const txt = () => $("#dTexto").value;
     if ($("#dCamera")) $("#dCamera").onclick = () => { const t = txt(); $("#arquivoDuvida").setAttribute("capture", "environment"); $("#arquivoDuvida").onchange = (ev) => pegar(ev, t); $("#arquivoDuvida").click(); };
     if ($("#dGaleria")) $("#dGaleria").onclick = () => { const t = txt(); $("#arquivoDuvida").removeAttribute("capture"); $("#arquivoDuvida").onchange = (ev) => pegar(ev, t); $("#arquivoDuvida").click(); };
@@ -2038,7 +2038,7 @@ function mostrarDuvida(d, pergunta) {
   const desenhar = () => {
     const fim = visto >= d.passos.length;
     abrirModal(`
-      <div class="topo"><b>Vamos resolver juntos 🙋</b><button class="fechar" data-fechar>✕</button></div>
+      <div class="topo"><b>Vamos resolver juntos</b><button class="fechar" data-fechar>✕</button></div>
       ${d.materia ? `<div class="pequeno">${esc(d.materia)}</div>` : ""}
       ${d.aviso ? `<div class="aviso" style="margin-top:6px">${esc(d.aviso)}</div>` : ""}
       ${d.enunciado ? `<div class="card" style="margin-top:8px;white-space:pre-wrap"><b>Exercício:</b> ${esc(d.enunciado)}</div>` : ""}
@@ -2047,25 +2047,25 @@ function mostrarDuvida(d, pergunta) {
         const aberto = i < visto;
         return `<div class="card" style="margin-top:10px;${aberto ? "" : "border-color:var(--roxo)"}">
           <div class="pequeno"><b>Passo ${i + 1} de ${d.passos.length}</b></div>
-          ${p.pergunta ? `<div style="font-weight:700;margin-top:4px">🤔 ${esc(p.pergunta)}</div>` : ""}
-          ${!aberto && dicas.has(i) && p.dica ? `<div class="explica" style="margin-top:8px">💡 ${esc(p.dica)}</div>` : ""}
+          ${p.pergunta ? `<div style="font-weight:700;margin-top:4px">${esc(p.pergunta)}</div>` : ""}
+          ${!aberto && dicas.has(i) && p.dica ? `<div class="explica" style="margin-top:8px">${esc(p.dica)}</div>` : ""}
           ${aberto ? `<div style="margin-top:8px;white-space:pre-wrap">${esc(p.explicacao)}</div>` : `
             <p class="pequeno" style="margin:6px 0 0">Pense um pouco antes de ver. Se quiser, peça uma dica.</p>
             <div class="acoes">
-              ${p.dica && !dicas.has(i) ? `<button class="mini" data-dica="${i}">💡 Dica</button>` : ""}
+              ${p.dica && !dicas.has(i) ? `<button class="mini" data-dica="${i}">Dica</button>` : ""}
               <button class="mini roxo" id="dVer">Ver o passo ${i + 1}</button>
             </div>`}
         </div>`;
       }).join("")}
       ${fim ? `
         <div class="card" style="margin-top:10px;background:var(--verde-claro);border-color:transparent">
-          <b>✅ Resposta:</b> ${esc(d.resposta)}
-          ${d.conceito ? `<div style="margin-top:8px"><b>🧠 Para lembrar:</b> ${esc(d.conceito)}</div>` : ""}
+          <b>Resposta:</b> ${esc(d.resposta)}
+          ${d.conceito ? `<div style="margin-top:8px"><b>Para lembrar:</b> ${esc(d.conceito)}</div>` : ""}
         </div>
         <div style="height:12px"></div>
-        ${d.parecidas.length ? `<button class="botao primario" id="dTreinar">🎯 Treinar com ${d.parecidas.length} parecidas</button><div style="height:8px"></div>` : ""}
-        <button class="botao secundario" id="dSimples">😵 Ainda não entendi, explica de outro jeito</button>
-        <button class="botao fantasma" id="dOutra">📷 Outra dúvida</button>` : ""}`);
+        ${d.parecidas.length ? `<button class="botao primario" id="dTreinar">Treinar com ${d.parecidas.length} parecidas</button><div style="height:8px"></div>` : ""}
+        <button class="botao secundario" id="dSimples">Ainda não entendi, explica de outro jeito</button>
+        <button class="botao fantasma" id="dOutra">Outra dúvida</button>` : ""}`);
     document.querySelectorAll("[data-dica]").forEach((b) => b.onclick = () => { dicas.add(+b.dataset.dica); desenhar(); });
     if ($("#dVer")) $("#dVer").onclick = () => { visto++; desenhar(); const f = document.querySelector(".folha"); if (f) f.scrollTop = f.scrollHeight; };
     if ($("#dTreinar")) $("#dTreinar").onclick = () => {
@@ -2093,7 +2093,7 @@ function DEMO_DUVIDA() {
       { pergunta: "Como tirar o +5 do lado esquerdo?", dica: "Faça a operação contrária dos dois lados.", explicacao: "Tiramos 5 dos dois lados: 3x + 5 − 5 = 20 − 5, então 3x = 15." },
       { pergunta: "E agora, como deixar só o x?", dica: "O 3 está multiplicando...", explicacao: "Dividimos os dois lados por 3: x = 15 ÷ 3, então x = 5." },
     ],
-    resposta: "x = 5 (confira: 3 × 5 + 5 = 20 ✔️)",
+    resposta: "x = 5 (confira: 3 × 5 + 5 = 20 )",
     conceito: "Para isolar o x, desfaça as operações na ordem contrária, fazendo a mesma coisa dos dois lados da igualdade.",
     parecidas: [
       { pergunta: "Resolva: 2x + 4 = 14", opcoes: ["x = 5", "x = 9", "x = 7", "x = 3"], correta: 0, explicacao: "2x = 14 − 4 = 10, então x = 10 ÷ 2 = 5." },
@@ -2109,7 +2109,7 @@ function DEMO_DUVIDA() {
    ============================================================ */
 function prontidao(t) {
   const m = materialDaTarefa(t);
-  if (!m) return { pct: 0, m: null, passo: { rotulo: "📷 Criar material do caderno", fazer: () => novoEstudo(t) } };
+  if (!m) return { pct: 0, m: null, passo: { rotulo: "Criar material do caderno", fazer: () => novoEstudo(t) } };
   const nCards = m.flashcards.length, nQuiz = m.quiz.length;
   let pts = 15;
   if (m.resumoVisto || !m.resumo.length) pts += 15;
@@ -2120,12 +2120,12 @@ function prontidao(t) {
   const pct = Math.max(0, Math.min(100, pts));
   const rev = (m.erros || []).length;
   let passo;
-  if (!m.resumoVisto && m.resumo.length) passo = { rotulo: "📄 Ler o resumo", fazer: () => abrirMaterial(m.id, "resumo") };
-  else if (nCards && !m.cardsFeitos) passo = { rotulo: "🃏 Fazer os flashcards", fazer: () => abrirMaterial(m.id, "flash") };
-  else if (rev) passo = { rotulo: `🔁 Revisar ${rev} ${rev === 1 ? "cartão errado" : "cartões errados"}`, fazer: () => { abrirMaterial(m.id, "flash"); rodarFlashcards(m, $("#conteudoAba"), [...m.erros]); } };
-  else if (nQuiz && m.melhorNota == null) passo = { rotulo: "✅ Fazer o simulado", fazer: () => abrirMaterial(m.id, "quiz") };
-  else if (nQuiz && m.melhorNota < 80) passo = { rotulo: `✅ Refazer o simulado (melhor: ${m.melhorNota}%)`, fazer: () => abrirMaterial(m.id, "quiz") };
-  else passo = { rotulo: "🏆 Pronto! Um último simulado para garantir", fazer: () => abrirMaterial(m.id, "quiz") };
+  if (!m.resumoVisto && m.resumo.length) passo = { rotulo: "Ler o resumo", fazer: () => abrirMaterial(m.id, "resumo") };
+  else if (nCards && !m.cardsFeitos) passo = { rotulo: "Fazer os flashcards", fazer: () => abrirMaterial(m.id, "flash") };
+  else if (rev) passo = { rotulo: `Revisar ${rev} ${rev === 1 ? "cartão errado" : "cartões errados"}`, fazer: () => { abrirMaterial(m.id, "flash"); rodarFlashcards(m, $("#conteudoAba"), [...m.erros]); } };
+  else if (nQuiz && m.melhorNota == null) passo = { rotulo: "Fazer o simulado", fazer: () => abrirMaterial(m.id, "quiz") };
+  else if (nQuiz && m.melhorNota < 80) passo = { rotulo: `Refazer o simulado (melhor: ${m.melhorNota}%)`, fazer: () => abrirMaterial(m.id, "quiz") };
+  else passo = { rotulo: "Pronto! Um último simulado para garantir", fazer: () => abrirMaterial(m.id, "quiz") };
   return { pct, m, passo };
 }
 function corPronto(p) { return p >= 80 ? "#087f5b" : p >= 50 ? "#b35c00" : "var(--vermelho)"; }
@@ -2141,10 +2141,9 @@ function renderHoje() {
     alvo.innerHTML = `
       <h3>Comece por aqui</h3>
       <div class="lista">
-        <button class="card" data-hoje="${acao(() => $("#btnFotoAgenda").click())}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span style="font-size:26px">📷</span><span><b>Fotografar a agenda ou o quadro</b><br><span class="pequeno">Eu anoto as provas e trabalhos com as datas</span></span></button>
-        <button class="card" data-hoje="${acao(() => abrirDuvida())}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span style="font-size:26px">🙋</span><span><b>Tirar uma dúvida de exercício</b><br><span class="pequeno">Foto do exercício e eu explico passo a passo</span></span></button>
-        <button class="card" data-hoje="${acao(() => { irPara("crono"); if (!estado.rotina) configurarRotina(); })}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span style="font-size:26px">⏰</span><span><b>Montar meu cronograma</b><br><span class="pequeno">Conto seus horários e eu organizo a semana</span></span></button>
-        ${!estado.turma ? `<button class="card" data-hoje="${acao(() => abrirEntrarTurma())}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span style="font-size:26px">👥</span><span><b>Entrar na minha turma</b><br><span class="pequeno">Com o código do professor ou do representante</span></span></button>` : ""}
+        <button class="card" data-hoje="${acao(() => abrirDuvida())}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span><b>Tirar uma dúvida de exercício</b><br><span class="pequeno">Foto do exercício e eu explico passo a passo</span></span></button>
+        <button class="card" data-hoje="${acao(() => { irPara("crono"); if (!estado.rotina) configurarRotina(); })}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span><b>Montar meu cronograma</b><br><span class="pequeno">Conto seus horários e eu organizo a semana</span></span></button>
+        ${!estado.turma ? `<button class="card" data-hoje="${acao(() => abrirEntrarTurma())}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span><b>Entrar na minha turma</b><br><span class="pequeno">Com o código do professor ou do representante</span></span></button>` : ""}
       </div>`;
     ligarHoje(); return;
   }
@@ -2158,7 +2157,7 @@ function renderHoje() {
     const p = prontidao(t);
     html += `<div class="card" style="margin-top:10px">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
-        <div><div class="pequeno">${esc(textoQuando(t.data))}</div><b>${iconeMateria(t.materia)} ${esc(t.materia ? `Prova de ${t.materia}` : t.titulo)}</b></div>
+        <div><div class="pequeno">${esc(textoQuando(t.data))}</div><b>${esc(t.materia ? `Prova de ${t.materia}` : t.titulo)}</b></div>
         <div style="text-align:right"><div style="font-size:22px;font-weight:800;color:${corPronto(p.pct)}">${p.pct}%</div><div class="pequeno">pronto</div></div>
       </div>
       <div class="progresso" style="margin:8px 0"><div style="width:${p.pct}%;background:${corPronto(p.pct)}"></div></div>
@@ -2171,15 +2170,15 @@ function renderHoje() {
     const hoje = montarSemana()[0];
     const b = hoje && hoje.blocos.find((x) => !estado.feitosCrono[x.chave]);
     if (b) html += `<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center">
-        <div style="flex:1"><div class="pequeno">⏰ Hoje no cronograma · ${b.ini}–${b.fim}</div><b>${iconeMateria(b.materia)} ${esc(b.materia)}</b><div class="pequeno">${esc(b.texto)}</div></div>
-        <button class="mini roxo" data-hoje="${acao(() => abrirFoco(b))}">⏱️ Focar</button></div>`;
-    else if (hoje && hoje.blocos.length) html += `<div class="card pequeno" style="margin-top:10px">✅ Você fez todos os blocos de estudo de hoje. Mandou bem!</div>`;
+        <div style="flex:1"><div class="pequeno">Hoje no cronograma · ${b.ini}–${b.fim}</div><b>${esc(b.materia)}</b><div class="pequeno">${esc(b.texto)}</div></div>
+        <button class="mini roxo" data-hoje="${acao(() => abrirFoco(b))}">Focar</button></div>`;
+    else if (hoje && hoje.blocos.length) html += `<div class="card pequeno" style="margin-top:10px">Você fez todos os blocos de estudo de hoje. Mandou bem!</div>`;
   }
 
   // revisão do dia (repetição espaçada)
   const rv = filaRevisao();
   if (rv.total) html += `<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center">
-      <div style="flex:1"><b>🧠 Revisão do dia</b><div class="pequeno">${rv.total} ${rv.total === 1 ? "cartão" : "cartões"} para não esquecer · uns 5 minutos</div></div>
+      <div style="flex:1"><b>Revisão do dia</b><div class="pequeno">${rv.total} ${rv.total === 1 ? "cartão" : "cartões"} para não esquecer · uns 5 minutos</div></div>
       <button class="mini roxo" data-hoje="${acao(abrirRevisao)}">Revisar</button></div>`;
 
   // depois das 17h: lembrar de arrumar a mochila de amanhã
@@ -2187,7 +2186,7 @@ function renderHoje() {
     const mo = itensMochila();
     const feitos = (estado.mochila && estado.mochila[mo.iso] || []).length;
     if (mo.temAula && feitos < mo.itens.length) html += `<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center">
-        <div style="flex:1"><b>🎒 Mochila de amanhã</b><div class="pequeno">${feitos ? `${feitos} de ${mo.itens.length} itens prontos` : `${mo.itens.length} itens para conferir`}</div></div>
+        <div style="flex:1"><b>Mochila de amanhã</b><div class="pequeno">${feitos ? `${feitos} de ${mo.itens.length} itens prontos` : `${mo.itens.length} itens para conferir`}</div></div>
         <button class="mini roxo" data-hoje="${acao(abrirMochila)}">Arrumar</button></div>`;
   }
   alvo.innerHTML = html ? `<h3>Hoje</h3>${html}` : "";
@@ -2213,21 +2212,16 @@ function renderMais() {
   const c = estado.contadores || {};
   const ganhas = calcularConquistas().filter((x) => x.ok).length;
   $("#conteudoMais").innerHTML = `
-    <div class="hero">
-      <div class="titulo">Mais ferramentas.</div>
-      <p>Revisão rápida, foco, notas, redação e a mochila de amanhã.</p>
-    </div>
-    <div class="lista" style="margin-top:12px">
-      ${item("mRevisao", "🧠", "Revisão do dia", (() => { const r = filaRevisao(); return r.total ? `${r.total} ${r.total === 1 ? "cartão" : "cartões"} para hoje · 5 minutinhos` : estado.materiais.some((m) => !m.banco && m.flashcards.length) ? "Tudo revisado por hoje ✓" : "Cartões de todos os materiais, no tempo certo"; })())}
-      ${item("mRelampago", "⚡", "Quiz relâmpago", "5 perguntas misturadas dos seus simulados")}
-      ${item("mFamilia", "👨‍👩‍👧", "Resumo da semana", "Mande para a família pelo WhatsApp")}
-      ${item("mFoco", "⏱️", "Modo foco", `25 min estudando + 5 de pausa${c.focos ? ` · ${c.focos} ${c.focos === 1 ? "sessão feita" : "sessões feitas"}` : ""}`)}
-      ${item("mNotas", "📒", "Minhas notas", "Média por matéria e quanto você precisa tirar")}
-      ${item("mRedacao", "✍️", "Corrigir redação", "Nota estilo ENEM ou da escola, com dicas")}
-      ${item("mMochila", "🎒", "Mochila de amanhã", "O que levar, pelo seu horário e pela agenda")}
-      ${item("mConq", "🏅", "Conquistas", `${ganhas} de ${CONQUISTAS.length} conquistadas`)}
-      ${item("mDuvida", "🙋", "Tira-dúvida", "Foto do exercício e explicação passo a passo")}
-      ${item("mConta", "⚙️", "Conta, turma e avisos", "Código de recuperação, turma e notificações")}
+    <div class="lista" style="margin-top:6px">
+      ${item("mRevisao", "", "Revisão do dia", (() => { const r = filaRevisao(); return r.total ? `${r.total} ${r.total === 1 ? "cartão" : "cartões"} para hoje · 5 minutinhos` : estado.materiais.some((m) => !m.banco && m.flashcards.length) ? "Tudo revisado por hoje ✓" : "Cartões de todos os materiais, no tempo certo"; })())}
+      ${item("mRelampago", "", "Quiz relâmpago", "5 perguntas misturadas dos seus simulados")}
+      ${item("mFamilia", "", "Resumo da semana", "Mande para a família pelo WhatsApp")}
+      ${item("mFoco", "", "Modo foco", `25 min estudando + 5 de pausa${c.focos ? ` · ${c.focos} ${c.focos === 1 ? "sessão feita" : "sessões feitas"}` : ""}`)}
+      ${item("mNotas", "", "Minhas notas", "Média por matéria e quanto você precisa tirar")}
+      ${item("mRedacao", "", "Corrigir redação", "Nota estilo ENEM ou da escola, com dicas")}
+      ${item("mMochila", "", "Mochila de amanhã", "O que levar, pelo seu horário e pela agenda")}
+      ${item("mConq", "", "Conquistas", `${ganhas} de ${CONQUISTAS.length} conquistadas`)}
+      ${item("mConta", "", "Conta, turma e avisos", "Código de recuperação, turma e notificações")}
     </div>
     <p class="pequeno" style="text-align:center;margin-top:14px">EstudAÍ · versão ${VERSAO_APP}</p>`;
   $("#mFoco").onclick = () => abrirFoco();
@@ -2238,11 +2232,10 @@ function renderMais() {
   $("#mRedacao").onclick = abrirRedacao;
   $("#mMochila").onclick = abrirMochila;
   $("#mConq").onclick = abrirConquistas;
-  $("#mDuvida").onclick = () => abrirDuvida();
   $("#mConta").onclick = abrirConta;
 }
 
-/* ---------- ⏱️ modo foco ---------- */
+/* ---------- modo foco ---------- */
 let focoTimer = null;
 function abrirFoco(bloco = null) {
   const FOCO = 25 * 60, PAUSA = 5 * 60;
@@ -2256,12 +2249,12 @@ function abrirFoco(bloco = null) {
     const total = emPausa ? PAUSA : FOCO;
     const pct = Math.round(100 * (1 - restante / total));
     abrirModal(`
-      <div class="topo"><b>${emPausa ? "Pausa ☕" : "Modo foco ⏱️"}</b><button class="fechar" id="fcFechar">✕</button></div>
+      <div class="topo"><b>${emPausa ? "Pausa " : "Modo foco "}</b><button class="fechar" id="fcFechar">✕</button></div>
       ${fase === "pronto" ? `
         <label class="campo">O que você vai estudar?</label>
         <select id="fcMat">${[...new Set([materia, ...mats])].filter(Boolean).map((m) => `<option ${m === materia ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
         ${bloco ? `<p class="pequeno">${esc(bloco.texto)}</p>` : ""}
-        <p class="pequeno">Deixe o celular de lado, sem redes sociais. Quando o tempo acabar, eu aviso.</p>` : `<div class="pequeno" style="text-align:center">${iconeMateria(materia)} ${esc(materia)}</div>`}
+        <p class="pequeno">Deixe o celular de lado, sem redes sociais. Quando o tempo acabar, eu aviso.</p>` : `<div class="pequeno" style="text-align:center">${esc(materia)}</div>`}
       <div style="position:relative;width:220px;height:220px;margin:16px auto">
         <svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:rotate(-90deg)">
           <circle cx="50" cy="50" r="44" fill="none" stroke="var(--roxo-claro)" stroke-width="8"/>
@@ -2269,11 +2262,11 @@ function abrirFoco(bloco = null) {
         </svg>
         <div id="fcTempo" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums">${mmss(restante)}</div>
       </div>
-      ${fase === "pronto" ? `<button class="botao primario" id="fcIr">▶️ Começar 25 min</button>` : ""}
-      ${fase === "rodando" || fase === "pausaRodando" ? `<button class="botao secundario" id="fcPausar">⏸️ Pausar</button>` : ""}
-      ${fase === "parado" ? `<button class="botao primario" id="fcVoltar">▶️ Continuar</button>` : ""}
-      ${fase === "pausa" ? `<p style="text-align:center">🎉 Mandou bem! Levanta, bebe água e estica o corpo.</p><button class="botao primario" id="fcPausaIr">☕ Começar pausa de 5 min</button><div style="height:8px"></div><button class="botao secundario" id="fcDeNovo">⏱️ Mais 25 min de foco</button>` : ""}
-      ${fase === "acabou" ? `<p style="text-align:center">Pausa acabou! Quer mais uma rodada?</p><button class="botao primario" id="fcDeNovo">⏱️ Mais 25 min de foco</button>` : ""}`);
+      ${fase === "pronto" ? `<button class="botao primario" id="fcIr">Começar 25 min</button>` : ""}
+      ${fase === "rodando" || fase === "pausaRodando" ? `<button class="botao secundario" id="fcPausar">Pausar</button>` : ""}
+      ${fase === "parado" ? `<button class="botao primario" id="fcVoltar">Continuar</button>` : ""}
+      ${fase === "pausa" ? `<p style="text-align:center">Mandou bem! Levanta, bebe água e estica o corpo.</p><button class="botao primario" id="fcPausaIr">Começar pausa de 5 min</button><div style="height:8px"></div><button class="botao secundario" id="fcDeNovo">Mais 25 min de foco</button>` : ""}
+      ${fase === "acabou" ? `<p style="text-align:center">Pausa acabou! Quer mais uma rodada?</p><button class="botao primario" id="fcDeNovo">Mais 25 min de foco</button>` : ""}`);
     $("#fcFechar").onclick = () => { if ((fase === "rodando" || fase === "parado") && !confirm("Parar o foco agora? Esta sessão não vai contar.")) return; parar(); fecharModal(); };
     if ($("#fcMat")) $("#fcMat").onchange = (e) => materia = e.target.value;
     if ($("#fcIr")) $("#fcIr").onclick = () => iniciar("rodando", FOCO);
@@ -2299,16 +2292,16 @@ function abrirFoco(bloco = null) {
         contar("focos"); contar("minutosFoco", 25);
         if (bloco && bloco.chave) estado.feitosCrono[bloco.chave] = true;
         salvar(); registrarUso("foco", materia);
-        avisar("⏱️ 25 minutos de foco! 🎉", "Hora de uma pausa de 5 minutos.");
+        avisar("25 minutos de foco! ", "Hora de uma pausa de 5 minutos.");
         fase = "pausa"; restante = PAUSA;
-      } else { avisar("☕ Pausa acabou", "Bora mais uma rodada?"); fase = "acabou"; restante = FOCO; }
+      } else { avisar("Pausa acabou", "Bora mais uma rodada?"); fase = "acabou"; restante = FOCO; }
       desenhar();
     }, 1000);
   };
   desenhar();
 }
 
-/* ---------- 📒 minhas notas ---------- */
+/* ---------- minhas notas ---------- */
 function confNotas() {
   if (!estado.notas || typeof estado.notas !== "object") estado.notas = {};
   const n = estado.notas;
@@ -2336,18 +2329,18 @@ function situacaoNota(lista, media, periodos, extra) {
   const calc = feitas.length ? soma / feitas.length : null;
   const mostrada = anual != null ? anual : calc;
   if (final != null) return final >= media
-    ? { media: mostrada, final, txt: `✅ Aprovado na final (${fmt1(final)})`, cor: "#087f5b" }
-    : { media: mostrada, final, txt: `⚠️ Final ${fmt1(final)}, abaixo de ${fmt1(media)}. Fale com a escola.`, cor: "var(--vermelho)" };
+    ? { media: mostrada, final, txt: `Aprovado na final (${fmt1(final)})`, cor: "#087f5b" }
+    : { media: mostrada, final, txt: `Final ${fmt1(final)}, abaixo de ${fmt1(media)}. Fale com a escola.`, cor: "var(--vermelho)" };
   if (anual != null && (feitas.length === periodos || !feitas.length)) return anual >= media
-    ? { media: anual, txt: "✅ Aprovado no ano", cor: "#087f5b" }
-    : { media: anual, txt: "⚠️ Média do ano abaixo: veja a recuperação final", cor: "var(--vermelho)" };
+    ? { media: anual, txt: "Aprovado no ano", cor: "#087f5b" }
+    : { media: anual, txt: "Média do ano abaixo: veja a recuperação final", cor: "var(--vermelho)" };
   if (!feitas.length) return { media: null, txt: "Sem notas ainda", cor: "var(--suave)" };
   const faltam = periodos - feitas.length;
-  if (!faltam) return calc >= media ? { media: calc, txt: "✅ Aprovado no ano", cor: "#087f5b" } : { media: calc, txt: "⚠️ Média do ano abaixo: fale com o professor sobre a recuperação", cor: "var(--vermelho)" };
+  if (!faltam) return calc >= media ? { media: calc, txt: "Aprovado no ano", cor: "#087f5b" } : { media: calc, txt: "Média do ano abaixo: fale com o professor sobre a recuperação", cor: "var(--vermelho)" };
   const precisa = (media * periodos - soma) / faltam;
-  if (precisa <= 0) return { media: mostrada, txt: "✅ Já garantiu a média!", cor: "#087f5b" };
-  if (precisa > 10) return { media: mostrada, txt: `⚠️ Precisaria de mais de 10 em cada ${faltam === 1 ? "período" : "um dos " + faltam + " períodos"} que faltam. Peça ajuda e veja a recuperação.`, cor: "var(--vermelho)" };
-  return { media: mostrada, txt: `🎯 Precisa de ${fmt1(precisa)} ${faltam === 1 ? "no próximo período" : `em cada um dos ${faltam} períodos que faltam`}`, cor: precisa >= 8 ? "#b35c00" : "var(--roxo)" };
+  if (precisa <= 0) return { media: mostrada, txt: "Já garantiu a média!", cor: "#087f5b" };
+  if (precisa > 10) return { media: mostrada, txt: `Precisaria de mais de 10 em cada ${faltam === 1 ? "período" : "um dos " + faltam + " períodos"} que faltam. Peça ajuda e veja a recuperação.`, cor: "var(--vermelho)" };
+  return { media: mostrada, txt: `Precisa de ${fmt1(precisa)} ${faltam === 1 ? "no próximo período" : `em cada um dos ${faltam} períodos que faltam`}`, cor: precisa >= 8 ? "#b35c00" : "var(--roxo)" };
 }
 // Tabela do boletim do ano inteiro + média geral
 function tabelaBoletim(d, rot) {
@@ -2361,16 +2354,16 @@ function tabelaBoletim(d, rot) {
   const cel = "padding:5px 2px;text-align:center;border-top:1px solid var(--linha,#e6e3f0)";
   const cor = (v) => { const x = numNota(v); return x == null ? "var(--suave)" : x >= media ? "inherit" : "var(--vermelho)"; };
   return `<div class="card" style="margin-top:10px;padding:12px">
-    <b>📊 Boletim ${d.ano || ""}${d.serie ? " · " + esc(d.serie) : ""}</b>
+    <b>Boletim ${d.ano || ""}${d.serie ? " · " + esc(d.serie) : ""}</b>
     <div style="overflow-x:auto;margin-top:6px"><table style="width:100%;border-collapse:collapse;font-size:12.5px">
       <tr style="color:var(--suave)"><th style="text-align:left;padding:4px 2px">Matéria</th>${Array.from({ length: per }, (_, i) => `<th>${rot}${i + 1}</th>`).join("")}<th>Média</th><th>Final</th></tr>
-      ${linhas.map((l) => `<tr><td style="${cel};text-align:left;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${iconeMateria(l.m)} ${esc(l.m)}</td>
+      ${linhas.map((l) => `<tr><td style="${cel};text-align:left;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.m)}</td>
         ${Array.from({ length: per }, (_, i) => `<td style="${cel};color:${cor(l.notas[i])}">${numNota(l.notas[i]) != null ? fmt1(numNota(l.notas[i])) : "–"}</td>`).join("")}
         <td style="${cel};font-weight:800;color:${l.s.media != null && l.s.media < media ? "var(--vermelho)" : "var(--roxo)"}">${l.s.media != null ? fmt1(l.s.media) : "–"}</td>
         <td style="${cel};color:${cor(l.s.final)}">${l.s.final != null ? fmt1(l.s.final) : "–"}</td></tr>`).join("")}
     </table></div>
     ${geral != null ? `<div style="display:flex;justify-content:space-between;margin-top:8px;font-weight:800"><span>Média geral do ano</span><span style="color:${geral >= media ? "#087f5b" : "var(--vermelho)"}">${fmt1(geral)}</span></div>
-    <div class="pequeno">✅ ${acima} de ${comMedia.length} ${comMedia.length === 1 ? "matéria" : "matérias"} na média${comMedia.length - acima ? ` · ⚠️ ${comMedia.length - acima} abaixo` : ""}</div>` : ""}
+    <div class="pequeno">${acima} de ${comMedia.length} ${comMedia.length === 1 ? "matéria" : "matérias"} na média${comMedia.length - acima ? ` · ${comMedia.length - acima} abaixo` : ""}</div>` : ""}
   </div>`;
 }
 function abrirNotas() {
@@ -2381,11 +2374,11 @@ function abrirNotas() {
   const divisoes = [[4, "bimestre", "4 bimestres"], [3, "trimestre", "3 trimestres"], [4, "unidade", "4 unidades"], [3, "unidade", "3 unidades"], [4, "etapa", "4 etapas"], [3, "etapa", "3 etapas"]];
   const antigos = Object.keys(n.anteriores).sort((a, b) => b - a);
   abrirModal(`
-    <div class="topo"><b>Minhas notas 📒</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Minhas notas</b><button class="fechar" data-fechar>✕</button></div>
     <div class="linha">
-      <div><label class="campo" style="margin-top:0">📅 Ano letivo</label>
+      <div><label class="campo" style="margin-top:0">Ano letivo</label>
         <select id="ntAno">${anos.map((a) => `<option value="${a}" ${a === n.ano ? "selected" : ""}>${a}</option>`).join("")}</select></div>
-      <div><label class="campo" style="margin-top:0">🎒 Série</label>
+      <div><label class="campo" style="margin-top:0">Série</label>
         <input id="ntSerie" maxlength="20" value="${esc(n.serie || "")}" placeholder="Ex.: 8º ano"></div>
     </div>
     <div class="linha">
@@ -2394,14 +2387,14 @@ function abrirNotas() {
       <div><label class="campo">Ano dividido em</label>
         <select id="ntPer">${divisoes.map(([q, nome, txt]) => `<option value="${q}|${nome}" ${q === n.periodos && nome === n.nomePer ? "selected" : ""}>${txt}</option>`).join("")}</select></div>
     </div>
-    <button class="botao secundario" id="ntFoto" style="margin-top:10px">📷 Fotografar o boletim</button>
+    <button class="botao secundario" id="ntFoto" style="margin-top:10px">Fotografar o boletim</button>
     ${tabelaBoletim(n, rot)}
     <p class="pequeno">Digite as notas de 0 a 10. Deixe em branco o que ainda não saiu. "Méd" e "Final" são opcionais: use se o boletim mostrar a média do ano ou a recuperação final.</p>
     ${Object.keys(n.materias).map((m) => {
       const ex = n.extras[m] || {};
       const s = situacaoNota(n.materias[m], n.media, n.periodos, ex);
       return `<div class="card" style="margin-top:8px">
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><b>${iconeMateria(m)} ${esc(m)}</b><span style="font-weight:800;color:${s.cor}">${s.media != null ? fmt1(s.media) : "–"}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b>${esc(m)}</b><span style="font-weight:800;color:${s.cor}">${s.media != null ? fmt1(s.media) : "–"}</span></div>
         <div style="display:grid;grid-template-columns:repeat(${n.periodos + 2},1fr);gap:5px;margin-top:6px">
           ${Array.from({ length: n.periodos }, (_, i) => `<input inputmode="decimal" placeholder="${rot}${i + 1}" data-nota="${esc(m)}|${i}" value="${esc(n.materias[m][i] ?? "")}" style="text-align:center;padding:8px 2px;min-width:0;width:100%;box-sizing:border-box">`).join("")}
           ${["anual", "final"].map((k) => `<input inputmode="decimal" placeholder="${k === "anual" ? "Méd" : "Final"}" data-extra="${esc(m)}|${k}" value="${esc(ex[k] ?? "")}" style="text-align:center;padding:8px 2px;min-width:0;width:100%;box-sizing:border-box;background:var(--fundo2,#f3f0ff)">`).join("")}
@@ -2411,17 +2404,17 @@ function abrirNotas() {
     }).join("")}
     <div class="linha" style="margin-top:10px"><input id="ntNova" placeholder="Outra matéria (ex.: Espanhol)" maxlength="30"><button class="mini roxo" id="ntAdd" style="flex:0 0 auto">＋ Adicionar</button></div>
     <p class="pequeno">A conta usa média simples. Se sua escola usa peso ou recuperação diferente, use como referência.</p>
-    ${antigos.length ? `<b style="display:block;margin-top:14px">📚 Anos anteriores</b>
+    ${antigos.length ? `<b style="display:block;margin-top:14px">Anos anteriores</b>
       ${antigos.map((a) => { const v = n.anteriores[a];
         return `${tabelaBoletim({ ...v, ano: a }, NOMES_PER[v.nomePer] || "B") || `<div class="card" style="margin-top:8px"><b>${a}</b><div class="pequeno">Sem notas.</div></div>`}
-          <button class="mini" data-apagaano="${a}" style="margin-top:6px">🗑️ Apagar ${a}</button>`; }).join("")}` : ""}
-    ${temNotas(n.materias, n.extras) ? `<button class="botao secundario" id="ntNovoAno" style="margin-top:12px">🆕 Começar novo ano letivo</button>` : ""}`);
+          <button class="mini" data-apagaano="${a}" style="margin-top:6px">Apagar ${a}</button>`; }).join("")}` : ""}
+    ${temNotas(n.materias, n.extras) ? `<button class="botao secundario" id="ntNovoAno" style="margin-top:12px">Começar novo ano letivo</button>` : ""}`);
   $("#ntMedia").onchange = (e) => { n.media = +e.target.value; salvar(); abrirNotas(); };
   $("#ntPer").onchange = (e) => { const [q, nome] = e.target.value.split("|"); n.periodos = +q; n.nomePer = nome; salvar(); abrirNotas(); };
   $("#ntSerie").onchange = (e) => { n.serie = e.target.value.trim().slice(0, 20); salvar(); };
   $("#ntAno").onchange = (e) => {
     const novo = +e.target.value; if (novo === n.ano) return;
-    trocarAnoNotas(n, novo); salvar(); toast(`📅 Mostrando o ano letivo ${novo}`); abrirNotas();
+    trocarAnoNotas(n, novo); salvar(); toast(`Mostrando o ano letivo ${novo}`); abrirNotas();
   };
   document.querySelectorAll("[data-apagaano]").forEach((b) => b.onclick = () => {
     if (!confirm(`Apagar as notas de ${b.dataset.apagaano}?`)) return;
@@ -2430,7 +2423,7 @@ function abrirNotas() {
   if ($("#ntNovoAno")) $("#ntNovoAno").onclick = () => {
     const novo = Math.max(n.ano + 1, new Date().getFullYear());
     if (!confirm(`Guardar as notas de ${n.ano} em "Anos anteriores" e começar ${novo} do zero?`)) return;
-    trocarAnoNotas(n, novo); salvar(); toast(`🆕 Ano letivo ${novo} começou! As notas de antes estão guardadas.`, 4000); abrirNotas();
+    trocarAnoNotas(n, novo); salvar(); toast(`Ano letivo ${novo} começou! As notas de antes estão guardadas.`, 4000); abrirNotas();
   };
   document.querySelectorAll("[data-nota]").forEach((inp) => inp.onchange = () => {
     const [m, i] = inp.dataset.nota.split("|");
@@ -2493,17 +2486,17 @@ function conferirBoletim(r) {
   const anos = [...new Set([agora + 1, agora, agora - 1, agora - 2, anoBol, n.ano])].filter(Boolean).sort((a, b) => b - a);
   const rot = NOMES_PER[nomePer];
   abrirModal(`
-    <div class="topo"><b>Confira as notas 📒</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Confira as notas</b><button class="fechar" data-fechar>✕</button></div>
     <p class="pequeno" style="margin-top:0">Foi isso que eu li do boletim. Corrija o que estiver errado antes de salvar.</p>
     <div class="linha">
-      <div><label class="campo" style="margin-top:0">📅 Ano letivo</label>
+      <div><label class="campo" style="margin-top:0">Ano letivo</label>
         <select id="bolAno">${anos.map((a) => `<option value="${a}" ${a === anoBol ? "selected" : ""}>${a}</option>`).join("")}</select></div>
-      <div><label class="campo" style="margin-top:0">🎒 Série</label>
+      <div><label class="campo" style="margin-top:0">Série</label>
         <input id="bolSerie" maxlength="20" value="${esc(String(r.serie || (anoBol === n.ano ? n.serie : "") || "").slice(0, 20))}" placeholder="Ex.: 8º ano"></div>
     </div>
-    ${anoLido ? "" : `<p class="pequeno" style="color:#b35c00">⚠️ Não achei o ano no boletim. Confira se ${anoBol} está certo.</p>`}
+    ${anoLido ? "" : `<p class="pequeno" style="color:#b35c00">Não achei o ano no boletim. Confira se ${anoBol} está certo.</p>`}
     <p class="pequeno">Dividido em ${per} ${nomePer}s.</p>
-    ${lidas.map((m, k) => `<div class="card" style="margin-top:8px"><b>${iconeMateria(m.materia)} ${esc(m.materia)}</b>
+    ${lidas.map((m, k) => `<div class="card" style="margin-top:8px"><b>${esc(m.materia)}</b>
       <div style="display:grid;grid-template-columns:repeat(${per + 2},1fr);gap:5px;margin-top:6px">
         ${m.notas.map((v, i) => `<input inputmode="decimal" placeholder="${rot}${i + 1}" data-bol="${k}|${i}" value="${esc(v)}" style="text-align:center;padding:8px 2px;min-width:0;width:100%;box-sizing:border-box">`).join("")}
         ${["anual", "final"].map((x) => `<input inputmode="decimal" placeholder="${x === "anual" ? "Méd" : "Final"}" data-bolx="${k}|${x}" value="${esc(m[x])}" style="text-align:center;padding:8px 2px;min-width:0;width:100%;box-sizing:border-box;background:var(--fundo2,#f3f0ff)">`).join("")}
@@ -2524,7 +2517,7 @@ function conferirBoletim(r) {
         const mats = { ...(antes.materias || {}) }, exs = { ...(antes.extras || {}) };
         for (const m of lidas) { mats[m.materia] = m.notas; exs[m.materia] = { anual: m.anual, final: m.final }; }
         n.anteriores[ano] = { serie: serie || antes.serie || "", media: [5, 6, 7].includes(Math.round(Number(r.media))) ? Math.round(Number(r.media)) : (antes.media || n.media), periodos: per, nomePer, materias: mats, extras: exs };
-        salvar(); toast(`📚 Notas de ${ano} guardadas em "Anos anteriores"`, 4000); abrirNotas(); return;
+        salvar(); toast(`Notas de ${ano} guardadas em "Anos anteriores"`, 4000); abrirNotas(); return;
       }
       trocarAnoNotas(n, ano);
       msg = ` · ano letivo ${ano}`;
@@ -2533,18 +2526,18 @@ function conferirBoletim(r) {
     if (serie) n.serie = serie;
     if ([5, 6, 7].includes(Math.round(Number(r.media)))) n.media = Math.round(Number(r.media));
     for (const m of lidas) { n.materias[m.materia] = m.notas; n.extras[m.materia] = { anual: m.anual, final: m.final }; }
-    salvar(); toast(`📒 Notas de ${lidas.length} ${lidas.length === 1 ? "matéria salvas" : "matérias salvas"}${msg}`); abrirNotas();
+    salvar(); toast(`Notas de ${lidas.length} ${lidas.length === 1 ? "matéria salvas" : "matérias salvas"}${msg}`); abrirNotas();
   };
 }
 
-/* ---------- ✍️ corrigir redação ---------- */
+/* ---------- corrigir redação ---------- */
 let fotosRedacao = [];
 function abrirRedacao() {
   fotosRedacao = [];
   let tipo = (estado.redacao && estado.redacao.tipo) || "enem";
   const desenhar = (tema = "", texto = "") => {
     abrirModal(`
-      <div class="topo"><b>Corrigir redação ✍️</b><button class="fechar" data-fechar>✕</button></div>
+      <div class="topo"><b>Corrigir redação</b><button class="fechar" data-fechar>✕</button></div>
       <div class="abas" style="margin-top:0">
         <button data-tipo="enem" class="${tipo === "enem" ? "ativo" : ""}">ENEM (0–1000)</button>
         <button data-tipo="escola" class="${tipo === "escola" ? "ativo" : ""}">Escola (0–10)</button>
@@ -2554,14 +2547,14 @@ function abrirRedacao() {
       <label class="campo">Fotos da redação (${fotosRedacao.length}/3)</label>
       <div class="fotos">
         ${fotosRedacao.map((f, i) => `<div class="f"><img src="${f.preview}" alt="Página ${i + 1}"><button class="x" data-rm="${i}">✕</button></div>`).join("")}
-        ${fotosRedacao.length < 3 ? `<button class="f add" id="rdCam">📷<br>Tirar foto</button><button class="f add" id="rdGal">🖼️<br>Da galeria</button>` : ""}
+        ${fotosRedacao.length < 3 ? `<button class="f add" id="rdCam">Tirar foto</button><button class="f add" id="rdGal">Da galeria</button>` : ""}
       </div>
       <label class="campo">Ou cole o texto</label>
       <textarea id="rdTexto" maxlength="6000" style="min-height:110px" placeholder="Cole aqui se escreveu no computador">${esc(texto)}</textarea>
       <div style="height:12px"></div>
-      <button class="botao primario" id="rdIr">✨ Corrigir minha redação</button>
-      ${fotosRedacao.length ? `<p class="pequeno">📷 Primeiro eu leio sua letra e você confere. Dica: foto bem de cima, com luz e sem sombra, só a folha aparecendo. Se a redação for longa, tire uma foto de cada metade da folha.</p>` : `<p class="pequeno">🎤 Outra opção: toque no campo de texto, depois no microfone do teclado, e leia sua redação em voz alta. Só que o ditado corrige a ortografia sozinho, então os erros de português não vão aparecer na correção.</p>`}
-      ${paresLetra().length ? `<p class="pequeno">🧠 Já aprendi ${paresLetra().length} ${paresLetra().length === 1 ? "palavra" : "palavras"} da sua letra. <a href="#" id="rdEsquecer">Esquecer</a></p>` : ""}
+      <button class="botao primario" id="rdIr">Corrigir minha redação</button>
+      ${fotosRedacao.length ? `<p class="pequeno">Primeiro eu leio sua letra e você confere. Dica: foto bem de cima, com luz e sem sombra, só a folha aparecendo. Se a redação for longa, tire uma foto de cada metade da folha.</p>` : `<p class="pequeno">Outra opção: toque no campo de texto, depois no microfone do teclado, e leia sua redação em voz alta. Só que o ditado corrige a ortografia sozinho, então os erros de português não vão aparecer na correção.</p>`}
+      ${paresLetra().length ? `<p class="pequeno">Já aprendi ${paresLetra().length} ${paresLetra().length === 1 ? "palavra" : "palavras"} da sua letra. <a href="#" id="rdEsquecer">Esquecer</a></p>` : ""}
       <p class="pequeno">A correção é uma ajuda para treinar, não substitui o professor. As fotos não ficam guardadas.</p>`);
     if ($("#rdEsquecer")) $("#rdEsquecer").onclick = (e) => { e.preventDefault(); if (!confirm("Esquecer o que aprendi da sua letra?")) return; estado.letra = { pares: [] }; salvarLocal(); desenhar(...vals()); };
     const vals = () => [$("#rdTema").value, $("#rdTexto").value];
@@ -2584,7 +2577,7 @@ function abrirRedacao() {
       if (!fotosRedacao.length && texto.trim().length < 200) { toast("Tire foto da redação ou cole o texto completo."); return; }
       if (!fotosRedacao.length) { corrigirTexto(tipo, tema.trim(), texto.trim()); return; }
       // 1) só lê a letra; o aluno confere antes de corrigir
-      const parar = carregando("📷 Lendo sua letra…", ["🔍 Decifrando palavra por palavra…", "📝 Montando os parágrafos…", "Quase lá…"]);
+      const parar = carregando("Lendo sua letra…", ["Decifrando palavra por palavra…", "Montando os parágrafos…", "Quase lá…"]);
       try {
         const r = await chamarIA({ modo: "transcrever", fotos: fotosParaLeitura(fotosRedacao), dicas: paresLetra().slice(0, 40) });
         parar();
@@ -2601,9 +2594,9 @@ function abrirRedacao() {
 }
 // 2) corrige a partir do texto (digitado ou conferido pelo aluno)
 async function corrigirTexto(tipo, tema, texto) {
-  const parar = carregando("📖 Lendo sua redação…",
-    tipo === "escola" ? ["✏️ Conferindo ortografia…", "🧭 Vendo se seguiu o tema…", "🧱 Olhando os parágrafos…", "🔗 Conferindo a ligação das ideias…", "✨ Preparando dicas…", "Quase lá…"]
-      : ["✏️ Competência 1: norma padrão…", "🧭 Competência 2: tema e repertório…", "🧱 Competência 3: argumentos…", "🔗 Competência 4: coesão…", "🛠️ Competência 5: proposta de intervenção…", "✨ Separando as dicas…", "Quase lá…"]);
+  const parar = carregando("Lendo sua redação…",
+    tipo === "escola" ? ["Conferindo ortografia…", "Vendo se seguiu o tema…", "Olhando os parágrafos…", "Conferindo a ligação das ideias…", "Preparando dicas…", "Quase lá…"]
+      : ["Competência 1: norma padrão…", "Competência 2: tema e repertório…", "Competência 3: argumentos…", "Competência 4: coesão…", "Competência 5: proposta de intervenção…", "Separando as dicas…", "Quase lá…"]);
   try {
     const r = await chamarIA({ modo: "redacao", tipo, tema, texto });
     parar();
@@ -2616,7 +2609,7 @@ async function corrigirTexto(tipo, tema, texto) {
   }
 }
 
-/* ---------- ✍️ conferir a leitura da letra e aprender com as correções ---------- */
+/* ---------- conferir a leitura da letra e aprender com as correções ---------- */
 function paresLetra() {
   const p = (estado.letra && Array.isArray(estado.letra.pares)) ? estado.letra.pares : [];
   return [...p].sort((a, b) => (b.n || 1) - (a.n || 1));
@@ -2662,23 +2655,23 @@ function aprenderLetra(lido, certo) {
 function conferirLeitura({ tipo, tema, lido, duvidas, legib, voltar }) {
   const ds = [...new Set(duvidas.map((d) => String((d && d.palavra) || "").trim()).filter((w) => w && lido.includes(w)))].slice(0, 15);
   abrirModal(`
-    <div class="topo"><b>Confira o que eu li ✍️</b><button class="fechar" data-fechar>✕</button></div>
-    <p class="pequeno" style="margin-top:0">Corrija só as palavras que eu <b>li errado</b>. Não conserte seus erros de português, senão a correção não mostra eles. Eu aprendo com o que você corrigir para ler melhor sua letra da próxima vez 🧠</p>
-    ${legib === "ruim" ? `<p class="pequeno" style="color:#b35c00">⚠️ Tive dificuldade com essa foto. Se tiver muita coisa errada, tente outra com mais luz e de mais perto.</p>` : ""}
-    ${ds.length ? `<div class="pequeno" style="margin-top:6px"><b>🤔 Não tive certeza (toque para achar):</b></div>
+    <div class="topo"><b>Confira o que eu li</b><button class="fechar" data-fechar>✕</button></div>
+    <p class="pequeno" style="margin-top:0">Corrija só as palavras que eu <b>li errado</b>. Não conserte seus erros de português, senão a correção não mostra eles. Eu aprendo com o que você corrigir para ler melhor sua letra da próxima vez</p>
+    ${legib === "ruim" ? `<p class="pequeno" style="color:#b35c00">Tive dificuldade com essa foto. Se tiver muita coisa errada, tente outra com mais luz e de mais perto.</p>` : ""}
+    ${ds.length ? `<div class="pequeno" style="margin-top:6px"><b>Não tive certeza (toque para achar):</b></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ds.map((w) => `<button class="mini" data-acha="${esc(w)}">${esc(w)}</button>`).join("")}</div>` : ""}
-    <details style="margin-top:10px"><summary class="pequeno" style="cursor:pointer">👀 Ver a foto para comparar</summary>
+    <details style="margin-top:10px"><summary class="pequeno" style="cursor:pointer">Ver a foto para comparar</summary>
       ${fotosRedacao.map((f) => `<img src="${f.preview}" style="width:100%;border-radius:10px;margin-top:6px" alt="Foto da redação">`).join("")}</details>
     <label class="campo">Texto da redação</label>
     <textarea id="lgTexto" maxlength="6000" style="min-height:320px;font-size:16px;line-height:1.5">${esc(lido)}</textarea>
     <div style="height:12px"></div>
-    <button class="botao primario" id="lgOk">✅ Está certo, corrigir</button>
+    <button class="botao primario" id="lgOk">Está certo, corrigir</button>
     <div style="height:8px"></div>
-    <button class="botao secundario" id="lgVoltar">📷 Tirar outra foto</button>`);
+    <button class="botao secundario" id="lgVoltar">Tirar outra foto</button>`);
   const ta = $("#lgTexto");
   document.querySelectorAll("[data-acha]").forEach((b) => b.onclick = () => {
     const w = b.dataset.acha, k = ta.value.indexOf(w);
-    if (k < 0) { toast("Essa palavra já foi trocada 👍"); return; }
+    if (k < 0) { toast("Essa palavra já foi trocada "); return; }
     ta.focus(); ta.setSelectionRange(k, k + w.length);
     const antes = ta.value.slice(0, k).split("\n").length; ta.scrollTop = Math.max(0, (antes - 3) * 24);
   });
@@ -2687,7 +2680,7 @@ function conferirLeitura({ tipo, tema, lido, duvidas, legib, voltar }) {
     const texto = ta.value.trim();
     if (texto.length < 200) { toast("O texto ficou curto demais para corrigir."); return; }
     const n = aprenderLetra(lido, texto);
-    if (n) toast(`🧠 Aprendi ${n} ${n === 1 ? "palavra" : "palavras"} da sua letra!`, 2500);
+    if (n) toast(`Aprendi ${n} ${n === 1 ? "palavra" : "palavras"} da sua letra!`, 2500);
     fotosRedacao = [];
     corrigirTexto(tipo, tema, texto);
   };
@@ -2723,23 +2716,23 @@ function mostrarCorrecao(c) {
   const hist = ((estado.redacao && estado.redacao.historico) || []).filter((h) => h.max === c.max);
   const anterior = hist.length >= 2 ? hist[hist.length - 2] : null;
   abrirModal(`
-    <div class="topo"><b>Sua correção ✍️</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Sua correção</b><button class="fechar" data-fechar>✕</button></div>
     ${c.aviso ? `<div class="aviso">${esc(c.aviso)}</div>` : ""}
     <div class="card placar"><div class="n" style="color:${pctCor(c.total, c.max)}">${nota}</div>
       <p>de ${c.enem ? "1000" : "10"}${c.tema ? ` · ${esc(c.tema)}` : ""}</p>
-      ${anterior ? `<p class="pequeno">${c.total > anterior.total ? `📈 Subiu ${c.enem ? c.total - anterior.total : fmt1(c.total - anterior.total)} pontos desde a última!` : c.total < anterior.total ? "Na última foi melhor. Veja as dicas abaixo 💪" : "Igual à última. Bora subir!"}</p>` : ""}
+      ${anterior ? `<p class="pequeno">${c.total > anterior.total ? `Subiu ${c.enem ? c.total - anterior.total : fmt1(c.total - anterior.total)} pontos desde a última!` : c.total < anterior.total ? "Na última foi melhor. Veja as dicas abaixo " : "Igual à última. Bora subir!"}</p>` : ""}
     </div>
     ${c.comps.map((k) => `<div class="card" style="margin-top:8px">
       <div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px">C${k.n} · ${esc(k.nome)}</b><b style="color:${pctCor(k.nota, c.max / c.comps.length)}">${c.enem ? k.nota : fmt1(k.nota)}</b></div>
       <div class="progresso" style="margin:6px 0"><div style="width:${Math.round((100 * k.nota) / (c.max / c.comps.length))}%;background:${pctCor(k.nota, c.max / c.comps.length)}"></div></div>
       ${k.comentario ? `<div class="pequeno">${esc(k.comentario)}</div>` : ""}
-      ${k.como_melhorar ? `<div style="font-size:14px;margin-top:4px">👉 ${esc(k.como_melhorar)}</div>` : ""}
+      ${k.como_melhorar ? `<div style="font-size:14px;margin-top:4px">${esc(k.como_melhorar)}</div>` : ""}
     </div>`).join("")}
-    ${c.fortes.length ? `<h3>👏 Pontos fortes</h3><div class="card"><ul style="margin:0;padding-left:18px">${c.fortes.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
-    ${c.erros.length ? `<h3>✏️ Corrija estes trechos</h3><div class="card">${c.erros.map((e) => `<div style="margin:4px 0"><s style="color:var(--vermelho)">${esc(e.trecho)}</s> → <b style="color:#087f5b">${esc(e.correcao)}</b></div>`).join("")}</div>` : ""}
-    ${c.reescrita ? `<h3>💡 Como esse trecho poderia ficar</h3><div class="card">${c.reescrita.antes ? `<div class="pequeno"><b>Antes:</b> ${esc(c.reescrita.antes)}</div>` : ""}<div style="margin-top:6px"><b>Melhor:</b> ${esc(c.reescrita.depois)}</div></div>` : ""}
+    ${c.fortes.length ? `<h3>Pontos fortes</h3><div class="card"><ul style="margin:0;padding-left:18px">${c.fortes.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
+    ${c.erros.length ? `<h3>Corrija estes trechos</h3><div class="card">${c.erros.map((e) => `<div style="margin:4px 0"><s style="color:var(--vermelho)">${esc(e.trecho)}</s> → <b style="color:#087f5b">${esc(e.correcao)}</b></div>`).join("")}</div>` : ""}
+    ${c.reescrita ? `<h3>Como esse trecho poderia ficar</h3><div class="card">${c.reescrita.antes ? `<div class="pequeno"><b>Antes:</b> ${esc(c.reescrita.antes)}</div>` : ""}<div style="margin-top:6px"><b>Melhor:</b> ${esc(c.reescrita.depois)}</div></div>` : ""}
     <div style="height:12px"></div>
-    <button class="botao primario" id="rdOutra">✍️ Corrigir outra redação</button>`);
+    <button class="botao primario" id="rdOutra">Corrigir outra redação</button>`);
   $("#rdOutra").onclick = abrirRedacao;
 }
 function DEMO_REDACAO() {
@@ -2759,7 +2752,7 @@ function DEMO_REDACAO() {
   };
 }
 
-/* ---------- 🎒 mochila de amanhã ---------- */
+/* ---------- mochila de amanhã ---------- */
 function itensMochila() {
   const am = new Date(hojeISO() + "T12:00:00"); am.setDate(am.getDate() + 1);
   const iso = am.toISOString().slice(0, 10), dow = am.getDay();
@@ -2767,10 +2760,10 @@ function itensMochila() {
   const materias = dia && dia.aula ? [...new Set(dia.materias || [])] : [];
   const entregas = estado.tarefas.filter((t) => !t.feito && t.data === iso);
   const itens = [
-    ...materias.map((m) => ({ id: `mat:${m}`, txt: semEstudo(m) && /f[ií]sica/i.test(m) ? `${iconeMateria(m)} ${m}: roupa e tênis` : `${iconeMateria(m)} ${m}: caderno e livro` })),
-    ...entregas.map((t) => ({ id: `tar:${t.id}`, txt: `${t.tipo === "prova" ? "📝 Prova" : t.tipo === "trabalho" ? "📎 Entregar trabalho" : t.tipo === "apresentacao" ? "🎤 Apresentação" : "📌 " + (TIPOS[t.tipo] || "Atividade")}: ${t.titulo}${t.detalhes ? ` (${t.detalhes})` : ""}` })),
-    ...(entregas.some((t) => t.tipo === "prova") ? [{ id: "x:prova", txt: "✏️ Lápis, borracha, caneta e calculadora (se pode)" }] : []),
-    { id: "x:agua", txt: "💧 Garrafinha de água e lanche" },
+    ...materias.map((m) => ({ id: `mat:${m}`, txt: semEstudo(m) && /f[ií]sica/i.test(m) ? `${m}: roupa e tênis` : `${m}: caderno e livro` })),
+    ...entregas.map((t) => ({ id: `tar:${t.id}`, txt: `${t.tipo === "prova" ? "Prova" : t.tipo === "trabalho" ? "Entregar trabalho" : t.tipo === "apresentacao" ? "Apresentação" : "" + (TIPOS[t.tipo] || "Atividade")}: ${t.titulo}${t.detalhes ? ` (${t.detalhes})` : ""}` })),
+    ...(entregas.some((t) => t.tipo === "prova") ? [{ id: "x:prova", txt: "Lápis, borracha, caneta e calculadora (se pode)" }] : []),
+    { id: "x:agua", txt: "Garrafinha de água e lanche" },
   ];
   return { iso, dow, itens, temAula: !!(dia && dia.aula), semRotina: !estado.rotina };
 }
@@ -2780,14 +2773,14 @@ function abrirMochila() {
   for (const k of Object.keys(estado.mochila)) if (k < hojeISO()) delete estado.mochila[k];
   const marcados = new Set(estado.mochila[iso] || []);
   abrirModal(`
-    <div class="topo"><b>Mochila de amanhã 🎒</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Mochila de amanhã</b><button class="fechar" data-fechar>✕</button></div>
     <div class="pequeno">${DIAS_SEM[dow]}, ${iso.split("-").reverse().slice(0, 2).join("/")}</div>
-    ${semRotina ? `<div class="aviso" style="margin-top:8px">Monte seu cronograma (com as matérias de cada dia) para eu saber o que vai ter amanhã.</div>` : !temAula ? `<div class="aviso" style="margin-top:8px">Amanhã não tem aula no seu horário. 🌴</div>` : ""}
+    ${semRotina ? `<div class="aviso" style="margin-top:8px">Monte seu cronograma (com as matérias de cada dia) para eu saber o que vai ter amanhã.</div>` : !temAula ? `<div class="aviso" style="margin-top:8px">Amanhã não tem aula no seu horário.</div>` : ""}
     <div class="lista" style="margin-top:10px">
       ${itens.map((it) => `<button class="card tarefa ${marcados.has(it.id) ? "feita" : ""}" data-moch="${esc(it.id)}" style="width:100%;text-align:left">
         <span class="check ${marcados.has(it.id) ? "on" : ""}">${marcados.has(it.id) ? "✓" : ""}</span><div class="corpo"><div class="t" style="font-weight:600">${esc(it.txt)}</div></div></button>`).join("")}
     </div>
-    ${itens.length && marcados.size >= itens.length ? `<p style="text-align:center;margin-top:12px">🎒 Mochila pronta! Boa noite de sono 😴</p>` : ""}`);
+    ${itens.length && marcados.size >= itens.length ? `<p style="text-align:center;margin-top:12px">Mochila pronta! Boa noite de sono</p>` : ""}`);
   document.querySelectorAll("[data-moch]").forEach((b) => b.onclick = () => {
     const id = b.dataset.moch;
     if (marcados.has(id)) marcados.delete(id); else marcados.add(id);
@@ -2796,7 +2789,7 @@ function abrirMochila() {
 }
 
 /* ============================================================
-   🔊 OUVIR (voz do próprio celular, grátis e sem internet)
+   OUVIR (voz do próprio celular, grátis e sem internet)
    ============================================================ */
 let vozBotao = null;
 function vozSuportada() { return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window; }
@@ -2812,7 +2805,7 @@ function alternarVoz(textos, botao, rotulo) {
   const voz = vozes.find((v) => /pt[-_]BR/i.test(v.lang)) || vozes.find((v) => /^pt/i.test(v.lang));
   const partes = textos.map((t) => String(t || "").trim()).filter(Boolean);
   if (!partes.length) return;
-  botao.dataset.rotulo = rotulo; botao.textContent = "⏹️ Parar"; vozBotao = botao;
+  botao.dataset.rotulo = rotulo; botao.textContent = "Parar"; vozBotao = botao;
   partes.forEach((t, i) => {
     const u = new SpeechSynthesisUtterance(t);
     u.lang = "pt-BR"; if (voz) u.voice = voz; u.rate = 1;
@@ -2823,7 +2816,7 @@ function alternarVoz(textos, botao, rotulo) {
 }
 
 /* ============================================================
-   🧠 REVISÃO DO DIA — repetição espaçada (caixas de Leitner)
+   REVISÃO DO DIA — repetição espaçada (caixas de Leitner)
    Cartão certo vai para a próxima caixa e volta depois de 1, 3, 7, 14 ou 30 dias.
    Cartão errado volta para a caixa 1 e aparece amanhã.
    ============================================================ */
@@ -2860,36 +2853,36 @@ function abrirRevisao() {
   const { lista } = filaRevisao();
   if (!lista.length) {
     const tem = estado.materiais.some((m) => !m.banco && m.flashcards.length);
-    abrirModal(`<div class="topo"><b>Revisão do dia 🧠</b><button class="fechar" data-fechar>✕</button></div>
-      <div class="card placar"><div class="n">${tem ? "✓" : "🃏"}</div><p>${tem ? "Tudo revisado por hoje! Volte amanhã: os cartões aparecem no dia certo para você não esquecer." : "Crie um material do caderno e faça os flashcards uma vez. Depois eles aparecem aqui no tempo certo."}</p></div>
+    abrirModal(`<div class="topo"><b>Revisão do dia</b><button class="fechar" data-fechar>✕</button></div>
+      <div class="card placar"><div class="n">${tem ? "✓" : ""}</div><p>${tem ? "Tudo revisado por hoje! Volte amanhã: os cartões aparecem no dia certo para você não esquecer." : "Crie um material do caderno e faça os flashcards uma vez. Depois eles aparecem aqui no tempo certo."}</p></div>
       <div style="height:12px"></div><button class="botao secundario" data-fechar>Fechar</button>`);
     return;
   }
   for (let i = lista.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [lista[i], lista[j]] = [lista[j], lista[i]]; }
   let pos = 0, certos = 0;
-  abrirModal(`<div class="topo"><b>Revisão do dia 🧠</b><button class="fechar" data-fechar>✕</button></div><div id="rvArea"></div>`);
+  abrirModal(`<div class="topo"><b>Revisão do dia</b><button class="fechar" data-fechar>✕</button></div><div id="rvArea"></div>`);
   const c = $("#rvArea");
   const passo = () => {
     if (pos >= lista.length) {
       contar("revisoes"); salvar(); registrarUso("revisao", `${certos}/${lista.length}`);
       const amanha = Object.values(estado.srs || {}).filter((s) => s.p === somaDias(1)).length;
       c.innerHTML = `<div class="card placar"><div class="n">${certos}/${lista.length}</div>
-        <p>${certos === lista.length ? "Lembrou de tudo! 🎉" : "Os que você errou voltam amanhã. É assim que a memória fixa 💪"}</p>
+        <p>${certos === lista.length ? "Lembrou de tudo! " : "Os que você errou voltam amanhã. É assim que a memória fixa "}</p>
         <p class="pequeno">${amanha ? `Amanhã: ${amanha} ${amanha === 1 ? "cartão" : "cartões"}.` : ""} Cada acerto faz o cartão voltar mais tarde: 1, 3, 7, 14 e 30 dias.</p></div>
         <div style="height:12px"></div><button class="botao primario" data-fechar>Fechar</button>`;
       return;
     }
     const it = lista[pos], card = it.m.flashcards[it.i];
     c.innerHTML = `
-      <div class="pequeno">${iconeMateria(it.m.materia)} ${esc(it.m.titulo)} · ${pos + 1} de ${lista.length}</div>
+      <div class="pequeno">${esc(it.m.titulo)} · ${pos + 1} de ${lista.length}</div>
       <div class="progresso"><div style="width:${(pos / lista.length) * 100}%"></div></div>
       <div class="flash" id="flash"><div class="in">
         <div class="lado frente">${esc(card.frente)}<small>toque para virar</small></div>
         <div class="lado verso">${esc(card.verso)}</div>
       </div></div>
       <div class="linha" id="fBotoes" style="visibility:hidden">
-        <button class="botao" style="background:var(--vermelho-claro);color:var(--vermelho)" id="fErrei">😕 Esqueci</button>
-        <button class="botao" style="background:var(--verde-claro);color:#087f5b" id="fSabia">😎 Lembrei</button>
+        <button class="botao" style="background:var(--vermelho-claro);color:var(--vermelho)" id="fErrei">Esqueci</button>
+        <button class="botao" style="background:var(--verde-claro);color:#087f5b" id="fSabia">Lembrei</button>
       </div>`;
     $("#flash").onclick = () => { $("#flash").classList.toggle("virado"); $("#fBotoes").style.visibility = "visible"; };
     $("#fErrei").onclick = () => { marcarRevisao(it, false); salvarLocal(); pos++; passo(); };
@@ -2899,7 +2892,7 @@ function abrirRevisao() {
 }
 
 /* ============================================================
-   ⚡ QUIZ RELÂMPAGO — 5 perguntas misturadas de todos os simulados
+   QUIZ RELÂMPAGO — 5 perguntas misturadas de todos os simulados
    (as que o aluno errou aparecem com mais chance)
    ============================================================ */
 function abrirRelampago() {
@@ -2909,8 +2902,8 @@ function abrirRelampago() {
     m.quiz.forEach((q, i) => { if (q && q.opcoes && q.opcoes.length && !(q.opcoesImg && q.opcoesImg.some(Boolean))) todas.push({ m, i, q, peso: (m.quizErros || []).includes(i) ? 3 : 1 }); });
   }
   if (todas.length < 3) {
-    abrirModal(`<div class="topo"><b>Quiz relâmpago ⚡</b><button class="fechar" data-fechar>✕</button></div>
-      <div class="card placar"><div class="n">⚡</div><p>Crie pelo menos um material do caderno (aba Estudar) ou faça um simulado do ENEM. Depois eu misturo as perguntas aqui.</p></div>
+    abrirModal(`<div class="topo"><b>Quiz relâmpago</b><button class="fechar" data-fechar>✕</button></div>
+      <div class="card placar"><div class="n"></div><p>Crie pelo menos um material do caderno (aba Estudar) ou faça um simulado do ENEM. Depois eu misturo as perguntas aqui.</p></div>
       <div style="height:12px"></div><button class="botao secundario" data-fechar>Fechar</button>`);
     return;
   }
@@ -2922,7 +2915,7 @@ function abrirRelampago() {
   }
   const virtual = {
     id: "relampago", titulo: "Quiz relâmpago", relampago: true, resumo: [], flashcards: [],
-    quiz: escolhidas.map((x) => ({ ...x.q, fonte: `${iconeMateria(x.m.materia)} ${x.m.materia || x.m.titulo}`.slice(0, 60) })),
+    quiz: escolhidas.map((x) => ({ ...x.q, fonte: `${x.m.materia || x.m.titulo}`.slice(0, 60) })),
     aoTerminar: (respostas, nota) => {
       escolhidas.forEach((x, i) => {
         const set = new Set(x.m.quizErros || []);
@@ -2931,26 +2924,26 @@ function abrirRelampago() {
       });
       contar("relampagos"); salvar(); registrarUso("relampago", `${nota}%`);
       $("#rlArea").innerHTML = `<div class="card placar"><div class="n">${nota}%</div><p><b>${respostas.filter(Boolean).length} de ${escolhidas.length}</b> certas</p>
-        <p>${nota >= 80 ? "Rápido e certeiro! ⚡" : "As que você errou voltam com mais chance no próximo relâmpago 😉"}</p></div>
-        <div style="height:12px"></div><button class="botao primario" id="rlDeNovo">⚡ Outro relâmpago</button>
+        <p>${nota >= 80 ? "Rápido e certeiro! " : "As que você errou voltam com mais chance no próximo relâmpago "}</p></div>
+        <div style="height:12px"></div><button class="botao primario" id="rlDeNovo">Outro relâmpago</button>
         <div style="height:8px"></div><button class="botao secundario" data-fechar>Fechar</button>`;
       $("#rlDeNovo").onclick = abrirRelampago;
     },
   };
-  abrirModal(`<div class="topo"><b>Quiz relâmpago ⚡</b><button class="fechar" data-fechar>✕</button></div><div id="rlArea"></div>`);
+  abrirModal(`<div class="topo"><b>Quiz relâmpago</b><button class="fechar" data-fechar>✕</button></div><div id="rlArea"></div>`);
   rodarQuiz(virtual, $("#rlArea"));
 }
 
 /* ============================================================
-   👨‍👩‍👧 RESUMO DA SEMANA PARA A FAMÍLIA (sem nome, só números)
+   RESUMO DA SEMANA PARA A FAMÍLIA (sem nome, só números)
    ============================================================ */
 function textoResumoFamilia() {
   const hoje = hojeISO(), ini = somaDias(-6);
   const dm = (iso) => { const d = new Date(iso + "T12:00:00"); return `${DIAS_SEM[d.getDay()].slice(0, 3)} ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`; };
-  const linhas = [`📚 *Minha semana no EstudAÍ* (${dm(ini)} a ${dm(hoje)})`, ""];
+  const linhas = [`*Minha semana no EstudAÍ* (${dm(ini)} a ${dm(hoje)})`, ""];
   const prox = estado.tarefas.filter((t) => !t.feito && t.data && diasAte(t.data) >= 0 && diasAte(t.data) <= 14 && t.tipo !== "dever")
     .sort((a, b) => a.data.localeCompare(b.data)).slice(0, 6);
-  linhas.push("📅 *Próximas provas e trabalhos*");
+  linhas.push("*Próximas provas e trabalhos*");
   if (prox.length) for (const t of prox) {
     const pr = t.tipo === "prova" ? ` · ${prontidao(t).pct}% pronto` : "";
     linhas.push(`• ${dm(t.data)}: ${TIPOS[t.tipo] || "Atividade"}${t.materia ? " de " + t.materia : ""}${t.titulo ? " (" + String(t.titulo).slice(0, 50) + ")" : ""}${pr}`);
@@ -2959,7 +2952,7 @@ function textoResumoFamilia() {
   const soma = (nome) => Object.entries(estado.diario || {}).filter(([d]) => d >= ini && d <= hoje).reduce((a, [, v]) => a + (v[nome] || 0), 0);
   const feitas = estado.tarefas.filter((t) => t.feito && t.feitoEm && t.feitoEm >= ini).length;
   const minFoco = soma("minutosFoco"), rev = soma("revisoes"), rel = soma("relampagos"), duv = soma("duvidas");
-  linhas.push("✅ *O que fiz nos últimos 7 dias*");
+  linhas.push("*O que fiz nos últimos 7 dias*");
   const fez = [];
   if (feitas) fez.push(`• ${feitas} ${feitas === 1 ? "atividade concluída" : "atividades concluídas"}`);
   if (minFoco) fez.push(`• ${minFoco >= 60 ? Math.floor(minFoco / 60) + "h" + (minFoco % 60 ? String(minFoco % 60).padStart(2, "0") : "") : minFoco + " min"} estudando no modo foco`);
@@ -2973,49 +2966,49 @@ function textoResumoFamilia() {
     if (ms.length) {
       const geral = ms.reduce((a, x) => a + (x.s.final != null ? Math.max(x.s.final, x.s.media) : x.s.media), 0) / ms.length;
       const abaixo = ms.filter((x) => (x.s.final != null ? x.s.final : x.s.media) < (n.media || 6)).map((x) => x.m);
-      linhas.push("", "📒 *Notas*", `• Média geral: ${fmt1(geral)}`);
+      linhas.push("", "*Notas*", `• Média geral: ${fmt1(geral)}`);
       if (abaixo.length) linhas.push(`• Preciso de atenção em: ${abaixo.join(", ")}`);
     }
   }
-  linhas.push("", "Enviado pelo app EstudAÍ 💜");
+  linhas.push("", "Enviado pelo app EstudAÍ ");
   return linhas.join("\n");
 }
 function abrirResumoFamilia() {
   const texto = textoResumoFamilia();
   abrirModal(`
-    <div class="topo"><b>Resumo da semana 👨‍👩‍👧</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Resumo da semana</b><button class="fechar" data-fechar>✕</button></div>
     <p class="pequeno" style="margin-top:0">Mostre para a família como foi sua semana. Não vai seu nome nem nada pessoal, só o resumo abaixo.</p>
     <div class="card" style="white-space:pre-wrap;font-size:14px;line-height:1.45">${esc(texto).replace(/\*([^*\n]+)\*/g, "<b>$1</b>")}</div>
     <div style="height:12px"></div>
-    <button class="botao primario" id="rfZap">💬 Mandar pelo WhatsApp</button>
+    <button class="botao primario" id="rfZap">Mandar pelo WhatsApp</button>
     <div style="height:8px"></div>
-    <button class="botao secundario" id="rfCopiar">📋 Copiar texto</button>`);
+    <button class="botao secundario" id="rfCopiar">Copiar texto</button>`);
   $("#rfZap").onclick = async () => {
     contar("resumosFamilia"); salvar(); registrarUso("familia");
     if (navigator.share) { try { await navigator.share({ text: texto }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     location.href = "https://wa.me/?text=" + encodeURIComponent(texto);
   };
   $("#rfCopiar").onclick = async () => {
-    try { await navigator.clipboard.writeText(texto); toast("📋 Copiado! É só colar no WhatsApp."); } catch (e) { toast("Não consegui copiar. Segure no texto para copiar."); }
+    try { await navigator.clipboard.writeText(texto); toast("Copiado! É só colar no WhatsApp."); } catch (e) { toast("Não consegui copiar. Segure no texto para copiar."); }
   };
 }
 
-/* ---------- 🏅 conquistas (sem sequência de dias, sem pressão) ---------- */
+/* ---------- conquistas (sem sequência de dias, sem pressão) ---------- */
 const CONQUISTAS = [
-  { id: "foto", ic: "📷", nome: "Primeira anotação", desc: "Anotar a primeira prova ou trabalho", meta: 1, v: () => estado.tarefas.length },
-  { id: "feitas", ic: "✅", nome: "Em dia", desc: "Concluir 10 atividades", meta: 10, v: () => estado.tarefas.filter((t) => t.feito).length },
-  { id: "material", ic: "📚", nome: "Do caderno pro app", desc: "Criar 3 materiais de estudo", meta: 3, v: () => estado.materiais.filter((m) => !m.banco).length },
-  { id: "cards", ic: "🃏", nome: "Mestre dos cards", desc: "Terminar os flashcards de 5 materiais", meta: 5, v: () => estado.materiais.filter((m) => m.cardsFeitos).length },
-  { id: "simulado", ic: "🎯", nome: "Mandou bem", desc: "Tirar 80% ou mais em 5 simulados", meta: 5, v: () => estado.materiais.filter((m) => (m.melhorNota || 0) >= 80).length },
-  { id: "cem", ic: "🏆", nome: "Gabaritou", desc: "Tirar 100% em um simulado", meta: 1, v: () => estado.materiais.filter((m) => m.melhorNota === 100).length },
-  { id: "duvida", ic: "🙋", nome: "Curioso", desc: "Tirar 5 dúvidas", meta: 5, v: () => (estado.contadores || {}).duvidas || 0 },
-  { id: "foco", ic: "⏱️", nome: "Focado", desc: "Fazer 10 sessões de foco", meta: 10, v: () => (estado.contadores || {}).focos || 0 },
-  { id: "redacao", ic: "✍️", nome: "Redator", desc: "Corrigir 3 redações", meta: 3, v: () => (estado.contadores || {}).redacoes || 0 },
-  { id: "crono", ic: "⏰", nome: "Organizado", desc: "Montar o cronograma", meta: 1, v: () => (estado.rotina ? 1 : 0) },
-  { id: "turma", ic: "👥", nome: "Em equipe", desc: "Entrar ou criar uma turma", meta: 1, v: () => (estado.turma ? 1 : 0) },
-  { id: "revisao", ic: "🧠", nome: "Memória afiada", desc: "Fazer 5 revisões do dia", meta: 5, v: () => (estado.contadores || {}).revisoes || 0 },
-  { id: "relampago", ic: "⚡", nome: "Relâmpago", desc: "Fazer 3 quizzes relâmpago", meta: 3, v: () => (estado.contadores || {}).relampagos || 0 },
-  { id: "enem", ic: "🎓", nome: "Rumo ao ENEM", desc: "Fazer um simulado do ENEM ou de olimpíada", meta: 1, v: () => estado.materiais.filter((m) => (m.banco === "enem" || m.banco === "olimpiada") && m.melhorNota != null).length },
+  { id: "foto", ic: "", nome: "Primeira anotação", desc: "Anotar a primeira prova ou trabalho", meta: 1, v: () => estado.tarefas.length },
+  { id: "feitas", ic: "", nome: "Em dia", desc: "Concluir 10 atividades", meta: 10, v: () => estado.tarefas.filter((t) => t.feito).length },
+  { id: "material", ic: "", nome: "Do caderno pro app", desc: "Criar 3 materiais de estudo", meta: 3, v: () => estado.materiais.filter((m) => !m.banco).length },
+  { id: "cards", ic: "", nome: "Mestre dos cards", desc: "Terminar os flashcards de 5 materiais", meta: 5, v: () => estado.materiais.filter((m) => m.cardsFeitos).length },
+  { id: "simulado", ic: "", nome: "Mandou bem", desc: "Tirar 80% ou mais em 5 simulados", meta: 5, v: () => estado.materiais.filter((m) => (m.melhorNota || 0) >= 80).length },
+  { id: "cem", ic: "", nome: "Gabaritou", desc: "Tirar 100% em um simulado", meta: 1, v: () => estado.materiais.filter((m) => m.melhorNota === 100).length },
+  { id: "duvida", ic: "", nome: "Curioso", desc: "Tirar 5 dúvidas", meta: 5, v: () => (estado.contadores || {}).duvidas || 0 },
+  { id: "foco", ic: "", nome: "Focado", desc: "Fazer 10 sessões de foco", meta: 10, v: () => (estado.contadores || {}).focos || 0 },
+  { id: "redacao", ic: "", nome: "Redator", desc: "Corrigir 3 redações", meta: 3, v: () => (estado.contadores || {}).redacoes || 0 },
+  { id: "crono", ic: "", nome: "Organizado", desc: "Montar o cronograma", meta: 1, v: () => (estado.rotina ? 1 : 0) },
+  { id: "turma", ic: "", nome: "Em equipe", desc: "Entrar ou criar uma turma", meta: 1, v: () => (estado.turma ? 1 : 0) },
+  { id: "revisao", ic: "", nome: "Memória afiada", desc: "Fazer 5 revisões do dia", meta: 5, v: () => (estado.contadores || {}).revisoes || 0 },
+  { id: "relampago", ic: "", nome: "Relâmpago", desc: "Fazer 3 quizzes relâmpago", meta: 3, v: () => (estado.contadores || {}).relampagos || 0 },
+  { id: "enem", ic: "", nome: "Rumo ao ENEM", desc: "Fazer um simulado do ENEM ou de olimpíada", meta: 1, v: () => estado.materiais.filter((m) => (m.banco === "enem" || m.banco === "olimpiada") && m.melhorNota != null).length },
 ];
 function calcularConquistas() { return CONQUISTAS.map((c) => { const v = Math.min(c.meta, c.v() || 0); return { ...c, atual: v, ok: v >= c.meta }; }); }
 function verificarConquistas() {
@@ -3023,18 +3016,18 @@ function verificarConquistas() {
   const novas = calcularConquistas().filter((c) => c.ok && !estado.conquistas.includes(c.id));
   if (!novas.length) return;
   estado.conquistas = [...estado.conquistas, ...novas.map((c) => c.id)]; salvarLocal();
-  setTimeout(() => toast(`🏅 Nova conquista: ${novas[0].ic} ${novas[0].nome}!`, 3500), 600);
+  setTimeout(() => toast(`Nova conquista: ${novas[0].nome}!`, 3500), 600);
 }
 function abrirConquistas() {
   const lista = calcularConquistas();
   const c = estado.contadores || {};
   abrirModal(`
-    <div class="topo"><b>Conquistas 🏅</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Conquistas</b><button class="fechar" data-fechar>✕</button></div>
     <p class="pequeno" style="margin-top:0">${lista.filter((x) => x.ok).length} de ${lista.length}. Cada conquista é um hábito que ajuda na nota, no seu ritmo.</p>
     ${c.minutosFoco ? `<div class="card" style="text-align:center;margin-bottom:8px"><b>${Math.floor(c.minutosFoco / 60) ? `${Math.floor(c.minutosFoco / 60)}h ` : ""}${c.minutosFoco % 60}min</b><div class="pequeno">estudando no modo foco</div></div>` : ""}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       ${lista.map((x) => `<div class="card" style="text-align:center;${x.ok ? "" : "opacity:.55"}">
-        <div style="font-size:30px;${x.ok ? "" : "filter:grayscale(1)"}">${x.ic}</div>
+        <div style="flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;${x.ok ? "background:var(--verde);color:#fff" : "background:#ECEAF4;color:var(--suave)"}">${x.ok ? "✓" : ""}</div>
         <b style="font-size:14px">${esc(x.nome)}</b>
         <div class="pequeno">${esc(x.desc)}</div>
         ${x.ok ? `<div class="pequeno" style="color:#087f5b;font-weight:700">Conquistada ✓</div>` : x.meta > 1 ? `<div class="progresso" style="margin:6px 0 0"><div style="width:${Math.round((100 * x.atual) / x.meta)}%"></div></div><div class="pequeno">${x.atual}/${x.meta}</div>` : ""}
@@ -3046,7 +3039,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "22";
+const VERSAO_APP = "24";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -3132,7 +3125,7 @@ function tarefasDoDia(rot, iso, n) {
     if (t.tipo === "prova" && rev && [1, 2, 3, 5].includes(dist)) {
       const quando = dist === 1 ? "prova amanhã" : `prova em ${dist} dias`;
       const partes = [mt.erros && mt.erros.length ? `${mt.erros.length} ${mt.erros.length === 1 ? "cartão" : "cartões"}` : "", mt.quizErros && mt.quizErros.length ? `${mt.quizErros.length} ${mt.quizErros.length === 1 ? "questão" : "questões"}` : ""].filter(Boolean).join(" e ");
-      fila.push({ prio: [0, 100, 92, 88, 0, 60][dist], materia: mat, texto: `🔁 Revisar ${partes} que você errou${dist === 1 ? " e refazer o simulado" : ""} · ${quando}`, tarefaId: t.id });
+      fila.push({ prio: [0, 100, 92, 88, 0, 60][dist], materia: mat, texto: `Revisar ${partes} que você errou${dist === 1 ? " e refazer o simulado" : ""} · ${quando}`, tarefaId: t.id });
     } else if (t.tipo === "prova") {
       if (dist === 1) fila.push({ prio: 100, materia: mat, texto: `Simulado e revisão final · prova amanhã`, tarefaId: t.id });
       else if (dist === 2) fila.push({ prio: 92, materia: mat, texto: `Flashcards e exercícios · prova em 2 dias`, tarefaId: t.id });
@@ -3193,7 +3186,7 @@ function renderCronograma() {
       <div class="hero">
         <div class="titulo">Seu cronograma de estudos.</div>
         <p>Me conte seus horários de escola, atividades e sono. Eu monto sua semana de estudos e dou prioridade às provas da agenda.</p>
-        <button class="botao" id="btnConfigCrono">⏰ Informar meus horários</button>
+        <button class="botao" id="btnConfigCrono">Informar meus horários</button>
       </div>`;
     $("#btnConfigCrono").onclick = configurarRotina;
     return;
@@ -3207,11 +3200,11 @@ function renderCronograma() {
   const totalSemana = semana.reduce((s, d) => s + d.blocos.length, 0);
   let html = `
     <div class="hero">
-      <div class="titulo">${hoje.blocos.length ? (feitosHoje === hoje.blocos.length ? "Hoje tá feito! 🎉" : `Hoje: ${feitosHoje} de ${hoje.blocos.length} ${hoje.blocos.length === 1 ? "bloco" : "blocos"}`) : "Hoje é dia livre 😎"}</div>
+      <div class="titulo">${hoje.blocos.length ? (feitosHoje === hoje.blocos.length ? "Hoje tá feito! " : `Hoje: ${feitosHoje} de ${hoje.blocos.length} ${hoje.blocos.length === 1 ? "bloco" : "blocos"}`) : "Hoje é dia livre "}</div>
       <p>${estado.rotina.minutos} min por dia · ${totalSemana} blocos nos próximos 7 dias. O plano se ajusta sozinho quando você salva provas na agenda.</p>
       <div class="linha">
-        <button class="botao" id="btnEditarCrono">⚙️ Meus horários</button>
-        <button class="botao claro" id="btnCalCrono">📅 Calendário</button>
+        <button class="botao" id="btnEditarCrono">Meus horários</button>
+        <button class="botao claro" id="btnCalCrono">Calendário</button>
       </div>
     </div>`;
   for (const d of semana) {
@@ -3219,7 +3212,7 @@ function renderCronograma() {
     const data = new Date(d.iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
     html += `<h3>${nome} · ${data}</h3>`;
     if (!d.blocos.length) {
-      html += `<div class="card pequeno">${d.semHorario ? "Sem horário livre neste dia. Confira suas atividades em ⚙️ Meus horários." : "Dia livre. Descanse! 🌴"}</div>`;
+      html += `<div class="card pequeno">${d.semHorario ? "Sem horário livre neste dia. Confira suas atividades em Meus horários." : "Dia livre. Descanse! "}</div>`;
       continue;
     }
     html += `<div class="lista">${d.blocos.map((b) => {
@@ -3229,9 +3222,9 @@ function renderCronograma() {
       return `<div class="card tarefa ${feito ? "feita" : ""}" data-chave="${esc(b.chave)}">
         <button class="check ${feito ? "on" : ""}" data-cacao="feito">${feito ? "✓" : ""}</button>
         <div class="corpo">
-          <div class="meta" style="margin:0 0 2px"><span class="quando">${b.ini}–${b.fim}</span> · <span>${iconeMateria(b.materia)} ${esc(b.materia)}</span></div>
+          <div class="meta" style="margin:0 0 2px"><span class="quando">${b.ini}–${b.fim}</span> · <span>${esc(b.materia)}</span></div>
           <div class="t">${esc(b.texto)}</div>
-          ${!feito ? `<div class="acoes"><button class="mini" data-cacao="foco">⏱️ Focar 25 min</button>${podeEstudar ? `<button class="mini roxo" data-cacao="estudar" data-tarefa="${t.id}">🧠 Abrir material</button>` : ""}</div>` : ""}
+          ${!feito ? `<div class="acoes"><button class="mini" data-cacao="foco">Focar 25 min</button>${podeEstudar ? `<button class="mini roxo" data-cacao="estudar" data-tarefa="${t.id}">Abrir material</button>` : ""}</div>` : ""}
         </div></div>`;
     }).join("")}</div>`;
   }
@@ -3244,7 +3237,7 @@ $("#conteudoCrono").addEventListener("click", (ev) => {
   if (b.dataset.cacao === "feito") {
     const chave = b.closest("[data-chave]").dataset.chave;
     if (estado.feitosCrono[chave]) delete estado.feitosCrono[chave];
-    else { estado.feitosCrono[chave] = true; toast("Bloco feito! 💪"); }
+    else { estado.feitosCrono[chave] = true; toast("Bloco feito! "); }
     salvar(); renderCronograma();
   }
   if (b.dataset.cacao === "estudar") {
@@ -3268,12 +3261,12 @@ function configurarRotina() {
       <div class="topo"><b>Meus horários</b><button class="fechar" data-fechar>✕</button></div>
 
       <div class="card">
-        <b>🏫 Escola</b>
+        <b>Escola</b>
         <div class="acoes">
           <button class="mini" data-turno="manha">Manhã</button>
           <button class="mini" data-turno="tarde">Tarde</button>
           <button class="mini" data-turno="integral">Integral</button>
-          <button class="mini roxo" id="rFoto">📷 Foto do horário</button>
+          <button class="mini roxo" id="rFoto">Foto do horário</button>
         </div>
         <p class="pequeno" style="margin:8px 0 0">Com a foto da grade, eu também descubro as matérias de cada dia para você revisar a aula.</p>
         ${[1, 2, 3, 4, 5, 6].map((d) => `
@@ -3289,7 +3282,7 @@ function configurarRotina() {
       <div style="height:10px"></div>
 
       <div class="card">
-        <b>⚽ Atividades fixas</b>
+        <b>Atividades fixas</b>
         <p class="pequeno" style="margin:4px 0 0">Curso de inglês, esporte, música, igreja…</p>
         ${r.atividades.map((a, i) => `
           <div style="margin-top:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -3304,7 +3297,7 @@ function configurarRotina() {
       <div style="height:10px"></div>
 
       <div class="card">
-        <b>😴 Sono</b>
+        <b>Sono</b>
         <div class="linha">
           <div><label class="campo">Acordo às</label><input type="time" value="${r.acordar}" id="rAcordar"></div>
           <div><label class="campo">Durmo às</label><input type="time" value="${r.dormir}" id="rDormir"></div>
@@ -3313,7 +3306,7 @@ function configurarRotina() {
       <div style="height:10px"></div>
 
       <div class="card">
-        <b>⏱️ Quanto estudar por dia</b>
+        <b>Quanto estudar por dia</b>
         <div class="acoes">${[30, 45, 60, 90, 120].map((m) => `<button class="mini ${r.minutos === m ? "roxo" : ""}" data-min="${m}">${{ 30: "30 min", 45: "45 min", 60: "1h", 90: "1h30", 120: "2h" }[m]}</button>`).join("")}</div>
         <label class="campo">Fim de semana</label>
         <div class="acoes" style="margin-top:0">${[["livre", "Livre"], ["leve", "Leve"], ["normal", "Normal"]].map(([k, v]) => `<button class="mini ${r.fds === k ? "roxo" : ""}" data-fds="${k}">${v}</button>`).join("")}</div>
@@ -3321,7 +3314,7 @@ function configurarRotina() {
       <div style="height:10px"></div>
 
       <div class="card">
-        <b>📚 Suas matérias</b>
+        <b>Suas matérias</b>
         <p class="pequeno" style="margin:4px 0 0">Toque para mudar: fácil → média → difícil → não estudar. As difíceis aparecem mais no cronograma. Educação Física e Ensino Religioso não entram no cronograma.</p>
         <div class="acoes">${todas.map((m) => {
           if (semEstudo(m)) return `<button class="mini" style="background:#F1F0F5;color:#999" disabled>${esc(m)} · sem estudo</button>`;
@@ -3331,7 +3324,7 @@ function configurarRotina() {
         }).join("")}</div>
       </div>
       <div style="height:14px"></div>
-      <button class="botao primario" id="rSalvar">✨ Montar meu cronograma</button>`);
+      <button class="botao primario" id="rSalvar">Montar meu cronograma</button>`);
     const folha = document.querySelector(".folha"); if (folha) folha.scrollTop = rolagem;
 
     document.querySelectorAll("[data-dia]").forEach((el) => el.oninput = () => {
@@ -3370,7 +3363,7 @@ function configurarRotina() {
         const resp = await chamarIA({ modo: "horario", fotos: [{ mime: foto.mime, data: foto.data }], hoje: hojeISO() });
         parar();
         if (!aplicarHorario(r, resp)) { toast(resp.aviso || "Não consegui ler o horário. Tente uma foto mais reta e de perto.", 4500); return; }
-        toast("Horário preenchido! Confira se está certo ✅", 3500); desenhar();
+        toast("Horário preenchido! Confira se está certo ", 3500); desenhar();
       } catch (e) {
         parar && parar();
         erroIA(e, () => { aplicarHorario(r, DEMO_HORARIO()); configurarRotinaReabrir(); });
@@ -3382,7 +3375,7 @@ function configurarRotina() {
       if (!listaMaterias(r).length) { toast("Marque pelo menos uma matéria."); return; }
       r.atividades = r.atividades.filter((a) => ehHora(a.ini) && ehHora(a.fim) && toMin(a.fim) > toMin(a.ini));
       estado.rotina = r; salvar(); fecharModal(); renderCronograma();
-      toast("Cronograma pronto! 📅");
+      toast("Cronograma pronto! ");
     };
   };
   configurarRotinaReabrir = desenhar;
@@ -3425,7 +3418,7 @@ function baixarSemanaCalendario(semana) {
     const dt = d.iso.replace(/-/g, "");
     linhas.push("BEGIN:VEVENT", `UID:${dt}-${b.ini.replace(":", "")}-${n++}@estudai`, `DTSTAMP:${agora}`,
       `DTSTART:${dt}T${b.ini.replace(":", "")}00`, `DTEND:${dt}T${b.fim.replace(":", "")}00`,
-      `SUMMARY:${limpar("📚 " + b.materia)}`, `DESCRIPTION:${limpar(b.texto)}`,
+      `SUMMARY:${limpar("" + b.materia)}`, `DESCRIPTION:${limpar(b.texto)}`,
       "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${limpar("Hora de estudar " + b.materia)}`, "TRIGGER:-PT5M", "END:VALARM", "END:VEVENT");
   }
   if (!n) { toast("Não há blocos de estudo nos próximos dias."); return; }
@@ -3477,15 +3470,15 @@ function DEMO_MATERIAL() {
       { pergunta: "Qual é a forma simplificada de 10/15?", opcoes: ["5/10", "1/3", "3/2", "2/3"], correta: 3, explicacao: "Dividindo os dois por 5: 10/15 = 2/3." },
     ],
     mapa: {
-      centro: "Frações", icone: "🍕", foto: "Pizza",
+      centro: "Frações", icone: "", foto: "Pizza",
       macete: "Numerador fica no Norte (em cima), Denominador fica Debaixo. Na divisão: mantém a primeira e inverte a segunda!",
       ramos: [
-        { titulo: "O que é", icone: "🍰", foto: "", dado: { valor: "3/8", rotulo: "3 de 8 pedaços" }, itens: [{ texto: "Partes de um inteiro", icone: "🧩" }, { texto: "Numerador: partes tomadas", icone: "⬆️" }, { texto: "Denominador: partes do inteiro", icone: "⬇️" }] },
-        { titulo: "Equivalência", icone: "⚖️", foto: "", dado: { valor: "1/2 = 2/4", rotulo: "mesma quantidade" }, itens: [{ texto: "Mesma parte, números diferentes", icone: "🟰" }, { texto: "Multiplica ou divide os dois", icone: "✖️" }] },
-        { titulo: "Simplificar", icone: "✂️", foto: "", dado: null, itens: [{ texto: "Divide em cima e embaixo", icone: "➗" }, { texto: "6/8 vira 3/4", icone: "👉" }] },
-        { titulo: "Somar e subtrair", icone: "➕", foto: "", dado: null, itens: [{ texto: "Mesmo denominador: soma os de cima", icone: "✅" }, { texto: "Diferentes: usar o MMC", icone: "🔄" }] },
-        { titulo: "Multiplicar e dividir", icone: "✖️", foto: "", dado: { valor: "2/3 × 4/5 = 8/15", rotulo: "em linha" }, itens: [{ texto: "Multiplica em linha", icone: "➡️" }, { texto: "Divisão: inverte a segunda", icone: "🔃" }] },
-        { titulo: "Tipos", icone: "🏷️", foto: "", dado: null, itens: [{ texto: "Própria: numerador menor", icone: "🔹" }, { texto: "Imprópria: 7/4", icone: "🔸" }, { texto: "Número misto: 1 e 3/4", icone: "🔺" }] },
+        { titulo: "O que é", icone: "", foto: "", dado: { valor: "3/8", rotulo: "3 de 8 pedaços" }, itens: [{ texto: "Partes de um inteiro", icone: "" }, { texto: "Numerador: partes tomadas", icone: "" }, { texto: "Denominador: partes do inteiro", icone: "" }] },
+        { titulo: "Equivalência", icone: "", foto: "", dado: { valor: "1/2 = 2/4", rotulo: "mesma quantidade" }, itens: [{ texto: "Mesma parte, números diferentes", icone: "" }, { texto: "Multiplica ou divide os dois", icone: "" }] },
+        { titulo: "Simplificar", icone: "", foto: "", dado: null, itens: [{ texto: "Divide em cima e embaixo", icone: "" }, { texto: "6/8 vira 3/4", icone: "" }] },
+        { titulo: "Somar e subtrair", icone: "", foto: "", dado: null, itens: [{ texto: "Mesmo denominador: soma os de cima", icone: "" }, { texto: "Diferentes: usar o MMC", icone: "" }] },
+        { titulo: "Multiplicar e dividir", icone: "", foto: "", dado: { valor: "2/3 × 4/5 = 8/15", rotulo: "em linha" }, itens: [{ texto: "Multiplica em linha", icone: "" }, { texto: "Divisão: inverte a segunda", icone: "" }] },
+        { titulo: "Tipos", icone: "", foto: "", dado: null, itens: [{ texto: "Própria: numerador menor", icone: "" }, { texto: "Imprópria: 7/4", icone: "" }, { texto: "Número misto: 1 e 3/4", icone: "" }] },
       ],
     },
   };
@@ -3516,7 +3509,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     if (!tinhaControle || recarregou) return;
     recarregou = true;
     if (!$("#camadaModal").innerHTML) location.reload();
-    else toast("✨ Versão nova do app! Feche esta janela para atualizar.", 4000), document.addEventListener("click", () => { if (!$("#camadaModal").innerHTML) location.reload(); });
+    else toast("Versão nova do app! Feche esta janela para atualizar.", 4000), document.addEventListener("click", () => { if (!$("#camadaModal").innerHTML) location.reload(); });
   });
   navigator.serviceWorker.register("sw.js").then((reg) => {
     reg.update().catch(() => {});

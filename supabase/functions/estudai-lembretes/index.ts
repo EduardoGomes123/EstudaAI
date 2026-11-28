@@ -29,7 +29,7 @@ function montarAviso(tarefas: Tarefa[], hoje: string, diario: boolean, temRotina
     const p = lista[0];
     const quando = diasEntre(hoje, p.data!) === 1 ? "amanhã" : "em 3 dias";
     const mais = lista.length - 1;
-    const title = `📚 ${nomeTarefa(p)} ${quando}`;
+    const title = `${nomeTarefa(p)} ${quando}`;
     let acao = p.tipo === "prova"
       ? (quando === "amanhã" ? "Que tal fazer o simulado e revisar os flashcards?" : "Bom momento para fazer o resumo e começar a revisar.")
       : p.tipo === "dever" ? "Já deu para adiantar?" : "Bora adiantar hoje?";
@@ -40,7 +40,7 @@ function montarAviso(tarefas: Tarefa[], hoje: string, diario: boolean, temRotina
     const body = `${acao}${mais > 0 ? ` (+${mais} ${mais === 1 ? "atividade" : "atividades"} na agenda)` : ""}`;
     return { title, body, tag: `estudai-${hoje}` };
   }
-  if (diario && temRotina) return { title: "📖 Hora de estudar", body: "Seu bloco de hoje está no cronograma. Vale 30 minutinhos?", tag: `estudai-${hoje}` };
+  if (diario && temRotina) return { title: "Hora de estudar", body: "Seu bloco de hoje está no cronograma. Vale 30 minutinhos?", tag: `estudai-${hoje}` };
   return null;
 }
 

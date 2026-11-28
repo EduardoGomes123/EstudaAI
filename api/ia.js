@@ -12,6 +12,7 @@ const { limparTudo } = require("./_texto");
 const REGRA_TEXTO = `Regra de escrita: NÃO use LaTeX, cifrões ($) nem barras invertidas para fórmulas. Escreva fórmulas em texto simples com símbolos Unicode: × ÷ · ² ³ √ π ≤ ≥ ≠ ≈ ° Δ (ex.: "S = (n − 2) × 180°", "x² − 5x + 6 = 0", "1/2"). Use "R$" só para dinheiro.
 
 Regra de estilo para os textos que você escrever (resumo, explicações, dicas, comentários da correção). Não vale para o que você copia ou transcreve da foto.
+- Não use emoji.
 - Escreva como um bom professor fala na sala: frases diretas, começando por quem faz o quê, com palavras do dia a dia. Termo técnico só quando o conteúdo pede, e explicado.
 - Cada frase traz uma informação nova. Não repita a mesma ideia com outras palavras, nem feche com uma frase que resume o que acabou de dizer.
 - Nada de abertura ou fechamento genérico: "É importante destacar que", "Vale ressaltar", "Neste resumo vamos ver", "Em resumo", "Com isso você está pronto!".
@@ -194,12 +195,11 @@ Responda SOMENTE com JSON neste formato:
  "resumo": ["8 a 12 tópicos curtos, cada um com 1 ou 2 frases, do mais importante para o menos importante"],
  "flashcards": [{"frente":"pergunta ou termo","verso":"resposta curta"}],
  "quiz": [{"pergunta":"","opcoes":["","","",""],"correta":0,"explicacao":"por que essa é a certa, em 1 ou 2 frases"}],
- "mapa": {"centro":"tema central em até 4 palavras","icone":"1 emoji","foto":"termo de busca na Wikipédia ou vazio","macete":"frase curta para memorizar","ramos":[{"titulo":"ideia principal em até 4 palavras","icone":"1 emoji","foto":"termo ou vazio","dado":{"valor":"número, data ou fórmula curta","rotulo":"o que significa, até 5 palavras"},"itens":[{"texto":"detalhe curto em até 7 palavras","icone":"1 emoji"}]}]}
+ "mapa": {"centro":"tema central em até 4 palavras","foto":"termo de busca na Wikipédia ou vazio","macete":"frase curta para memorizar","ramos":[{"titulo":"ideia principal em até 4 palavras","foto":"termo ou vazio","dado":{"valor":"número, data ou fórmula curta","rotulo":"o que significa, até 5 palavras"},"itens":[{"texto":"detalhe curto em até 7 palavras"}]}]}
 }
 - Faça de 10 a 15 flashcards e de 8 a 10 perguntas no quiz.
 - No mapa mental, faça de 4 a 6 ramos, cada um com 2 a 4 itens curtos. Use palavras-chave, não frases longas.
 - O mapa mental é um infográfico para ajudar a memorizar:
-  - "icone": um emoji que represente bem a ideia (no centro, em cada ramo e em cada item).
   - "foto": só para coisas concretas que existem em foto (pessoa histórica, lugar, animal, planta, objeto, fenômeno natural, obra de arte). Escreva o termo como o título do artigo da Wikipédia em português (ex.: "Revolução Francesa", "Mitocôndria"). Para assuntos abstratos (como contas de matemática), use "". No máximo 3 ramos com foto.
   - "dado": um número, data, porcentagem ou fórmula importante do conteúdo, com um rótulo curto. Se o ramo não tiver, use null. Não invente números.
   - "macete": uma frase curta e esperta (rima, sigla ou associação) para lembrar o assunto.
@@ -221,13 +221,12 @@ Regras:
 - De 4 a 6 "ramos", cada um com "titulo" (até 4 palavras) e de 2 a 4 "itens" (até 7 palavras cada).
 - Não invente conteúdo fora do resumo.
 - O mapa mental é um infográfico para ajudar a memorizar:
-  - "icone": um emoji que represente bem a ideia (no centro, em cada ramo e em cada item).
   - "foto": só para coisas concretas que existem em foto (pessoa histórica, lugar, animal, planta, objeto, fenômeno natural, obra de arte). Escreva o termo como o título do artigo da Wikipédia em português (ex.: "Revolução Francesa", "Mitocôndria"). Para assuntos abstratos (como contas de matemática), use "". No máximo 3 ramos com foto.
   - "dado": um número, data, porcentagem ou fórmula importante do conteúdo, com um rótulo curto. Se o ramo não tiver, use null. Não invente números.
   - "macete": uma frase curta e esperta (rima, sigla ou associação) para lembrar o assunto.
 
 Responda SOMENTE com JSON neste formato:
-{"mapa":{"centro":"tema central em até 4 palavras","icone":"1 emoji","foto":"termo de busca na Wikipédia ou vazio","macete":"frase curta para memorizar","ramos":[{"titulo":"ideia principal em até 4 palavras","icone":"1 emoji","foto":"termo ou vazio","dado":{"valor":"número, data ou fórmula curta","rotulo":"o que significa, até 5 palavras"},"itens":[{"texto":"detalhe curto em até 7 palavras","icone":"1 emoji"}]}]}}`;
+{"mapa":{"centro":"tema central em até 4 palavras","foto":"termo de busca na Wikipédia ou vazio","macete":"frase curta para memorizar","ramos":[{"titulo":"ideia principal em até 4 palavras","foto":"termo ou vazio","dado":{"valor":"número, data ou fórmula curta","rotulo":"o que significa, até 5 palavras"},"itens":[{"texto":"detalhe curto em até 7 palavras"}]}]}}`;
 }
 
 const PROVAS = {

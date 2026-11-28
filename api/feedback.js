@@ -61,7 +61,7 @@ module.exports = async (req, res) => {
     try {
       const discord = /discord(app)?\.com\/api\/webhooks/.test(url);
       const corpo = discord
-        ? { content: `**Feedback Estudaí** ${"⭐".repeat(item.nota || 0)}\nÁrea: ${item.area}${item.contexto ? ` (${item.contexto})` : ""}\n${item.texto || "(sem texto)"}${item.nome ? `\n— ${item.nome}` : ""}`.slice(0, 1900) }
+        ? { content: `**Feedback Estudaí** · nota ${item.nota || "-"}/5\nÁrea: ${item.area}${item.contexto ? ` (${item.contexto})` : ""}\n${item.texto || "(sem texto)"}${item.nome ? `\n— ${item.nome}` : ""}`.slice(0, 1900) }
         : item;
       await fetch(url, {
         method: "POST",
