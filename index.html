@@ -122,6 +122,17 @@
   .placar .n{font-size:52px;font-weight:900;color:var(--roxo)}
   .pequeno{font-size:13px;color:var(--suave)}
   .oculto{display:none!important}
+  .recado{background:#fff;border:1px solid var(--borda);border-left:4px solid var(--roxo);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:15px}
+  .recado .de{font-size:12px;font-weight:700;color:var(--roxo);display:flex;justify-content:space-between;gap:8px}
+  .recado .de button{border:0;background:none;color:var(--suave);font-size:14px;padding:0 2px}
+  .aluno-linha{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--borda)}
+  .aluno-linha:first-child{border-top:0}
+  .aluno-linha .nome{flex:1;min-width:0;font-weight:600}
+  .ponto{width:8px;height:8px;border-radius:50%;background:#D5D2E3;flex:0 0 8px}
+  .ponto.on{background:var(--verde)}
+  .nota-linha{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--borda)}
+  .nota-linha span{flex:1;min-width:0}
+  .nota-linha input{width:84px;flex:0 0 84px;text-align:center}
   .link{background:none;border:0;color:var(--roxo);font-weight:700;padding:6px;text-decoration:underline}
   .texto-base{font-size:15px;line-height:1.5}
   .texto-base p{margin:0 0 10px}
@@ -192,14 +203,22 @@
 
   <!-- ================= MAIS ================= -->
   <section id="telaMais" class="oculto"><div id="conteudoMais"></div></section>
+
+  <!-- ================= PROFESSOR ================= -->
+  <section id="telaProf" class="oculto"><div id="conteudoProf"></div></section>
 </div>
 
 <nav>
-  <div class="in">
+  <div class="in" id="navAlunoIn">
     <button id="navAgenda" class="ativo"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span>Agenda</button>
     <button id="navCrono"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Cronograma</button>
     <button id="navEstudar"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5c3-1.3 6.5-1.3 9.5 1 3-2.3 6.5-2.3 9.5-1v12c-3-1.3-6.5-1.3-9.5 1-3-2.3-6.5-2.3-9.5-1z"/><path d="M12 7.5v12"/></svg></span>Estudar</button>
     <button id="navMais"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>Mais</button>
+  </div>
+  <div class="in oculto" id="navProfIn">
+    <button id="navPTurma" class="ativo"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/></svg></span>Turma</button>
+    <button id="navPNotas"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Notas</button>
+    <button id="navPRecados"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Recados</button>
   </div>
 </nav>
 
@@ -338,6 +357,7 @@ function textoQuando(iso) {
   return n < 7 ? `${sem}, ${dm} · em ${n} dias` : `${sem}, ${dm}`;
 }
 function toast(msg, ms = 2600) {
+  document.querySelectorAll(".toast").forEach((x) => x.remove()); // um aviso por vez
   const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), ms);
 }
@@ -476,6 +496,7 @@ function fecharModal() {
   // atualiza o "Hoje" (ex.: depois de estudar, o % de pronto muda)
   if (!$("#telaAgenda").classList.contains("oculto")) try { renderHoje(); } catch (e) {}
   if ($("#telaMais") && !$("#telaMais").classList.contains("oculto")) try { renderMais(); } catch (e) {}
+  if (typeof ehProfessor === "function" && ehProfessor()) try { renderProf(); } catch (e) {}
 }
 
 /* ============================================================
@@ -486,6 +507,7 @@ function irPara(tela) {
     $(sec).classList.toggle("oculto", tela !== t);
     $(nav).classList.toggle("ativo", tela === t);
   }
+  $("#telaProf").classList.add("oculto");
   window.scrollTo(0, 0);
   if (tela === "agenda") renderAgenda();
   if (tela === "crono") renderCronograma();
@@ -512,7 +534,7 @@ function renderAgenda() {
   if (hoje.length) aviso += `Hoje: ${hoje.map((t) => esc(t.titulo)).join(", ")}. `;
   if (amanha.length) aviso += `Amanhã: ${amanha.map((t) => esc(t.titulo)).join(", ")}. `;
   if (!aviso && provasSemana.length) aviso = `${provasSemana.length} ${provasSemana.length === 1 ? "prova" : "provas"} nos próximos 7 dias. Bora estudar?`;
-  $("#resumoDia").innerHTML = aviso ? `<div class="aviso">${aviso}</div>` : "";
+  $("#resumoDia").innerHTML = htmlRecadosAluno() + (aviso ? `<div class="aviso">${aviso}</div>` : "");
   renderHoje();
 
   if (!estado.tarefas.length) {
@@ -662,8 +684,8 @@ function mostrarSugestoes(lista, demo = false) {
       }
       salvar(); fecharModal(); renderAgenda();
       toast(`${escolhidos.length} ${escolhidos.length === 1 ? "atividade salva" : "atividades salvas"} na agenda `);
-      if (paraTurma) publicarNaTurma(salvas).then(() => renderAgenda());
-      if (!demo) setTimeout(perguntarAvisos, 1500);
+      if (paraTurma) publicarNaTurma(salvas).then(() => { renderAgenda(); if (ehProfessor()) carregarProf(true); });
+      if (!demo && !ehProfessor()) setTimeout(perguntarAvisos, 1500);
     };
   };
   desenhar();
@@ -1355,7 +1377,10 @@ async function sincronizarTurma(avisar = true) {
     if (!$("#telaAgenda").classList.contains("oculto")) renderAgenda();
     if (!$("#telaEstudar").classList.contains("oculto")) renderMateriais();
   }
-  if (!estado.turma.segredo) rpc("estudai_turma_presenca", { p_codigo: estado.turma.codigo, p_aluno: contaCodigo() }).catch(() => {});
+  if (!estado.turma.segredo) {
+    rpc("estudai_turma_presenca", { p_codigo: estado.turma.codigo, p_aluno: contaCodigo() }).catch(() => {});
+    atualizarAlunoNaTurma(avisar).catch(() => {});
+  }
   if (avisar && (novas || mats.novos)) {
     const partes = [novas ? `${novas} ${novas === 1 ? "atividade nova" : "atividades novas"}` : "", mats.novos ? `${mats.novos} ${mats.novos === 1 ? "material" : "materiais"} para estudar` : ""].filter(Boolean);
     toast(`${partes.join(" e ")} da turma ${t.nome}`, 3500);
@@ -1405,6 +1430,7 @@ function abrirCriarTurma() {
     try {
       const r = await rpc("estudai_turma_criar", { p_nome: nome, p_escola: $("#ctEscola").value.trim() });
       estado.turma = { codigo: r.codigo, nome: r.nome, segredo: r.segredo };
+      if (ehProfessor()) { turmasProf().push({ ...estado.turma }); estado.turmaProfAtiva = r.codigo; }
       estado.boasVindas = true;
       salvar();
       abrirModal(`
@@ -1412,7 +1438,9 @@ function abrirCriarTurma() {
         <p>Passe este código para a turma <b>${esc(r.nome)}</b>:</p>
         <div style="font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;margin:10px 0;color:var(--roxo)">${esc(r.codigo)}</div>
         <button class="botao primario" id="ctShare">Mandar no grupo da turma</button>
-        <p class="pequeno">Agora, quando você fotografar o quadro e salvar, vai aparecer a opção <b>"Enviar também para a turma"</b>. Os materiais de estudo também têm o botão <b>"Enviar para a turma"</b>, e em você vê os resultados dos simulados (sem identificar ninguém). Só este celular pode publicar (o acesso vai junto no seu código de recuperação).</p>`);
+        ${ehProfessor()
+          ? `<p class="pequeno">Próximo passo: em Turma, adicione a lista de alunos. Cada aluno escolhe o próprio nome quando entrar, e aí você consegue lançar as notas. O acesso para publicar fica neste celular e vai junto no seu código de recuperação.</p>`
+          : `<p class="pequeno">Agora, quando você fotografar o quadro e salvar, vai aparecer a opção <b>"Enviar também para a turma"</b>. Os materiais de estudo também têm o botão <b>"Enviar para a turma"</b>, e em Conta você vê os resultados dos simulados (sem identificar ninguém). Só este celular pode publicar (o acesso vai junto no seu código de recuperação).</p>`}`);
       $("#ctShare").onclick = compartilharTurma;
     } catch (e) { toast(e.message, 3500); $("#ctIr").disabled = false; }
   };
@@ -1580,10 +1608,17 @@ function perguntarAvisos() {
 /* ---------- tela (conta, turma, avisos) ---------- */
 function abrirConta() {
   const av = confAvisos();
-  const t = estado.turma;
+  const t = ehProfessor() ? null : estado.turma;
   const ult = estado.conta && estado.conta.ultimoBackup ? new Date(estado.conta.ultimoBackup).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : null;
   abrirModal(`
     <div class="topo"><b>Minha conta</b><button class="fechar" data-fechar>✕</button></div>
+
+    <div class="card">
+      <b>Usando como ${ehProfessor() ? "professor" : "aluno"}</b>
+      <p class="pequeno" style="margin:4px 0 8px">${ehProfessor() ? "Você vê suas turmas, lança notas e manda recados." : "Professores lançam notas e mandam recados para a turma."}</p>
+      <button class="mini roxo" id="cfModo">${ehProfessor() ? "Usar como aluno" : "Sou professor"}</button>
+    </div>
+    <div style="height:10px"></div>
 
     <div class="card">
       <b>Avisos no celular</b>
@@ -1600,10 +1635,10 @@ function abrirConta() {
     </div>
     <div style="height:10px"></div>
 
-    <div class="card">
+    <div class="card ${ehProfessor() ? "oculto" : ""}">
       <b>Minha turma</b>
       ${t
-        ? `<p style="margin:6px 0">${esc(t.nome)} · código <b>${esc(t.codigo)}</b>${t.segredo ? "<br><span class='pequeno'>Você publica nesta turma.</span>" : ""}</p>
+        ? `<p style="margin:6px 0">${esc(t.nome)} · código <b>${esc(t.codigo)}</b>${t.segredo ? "<br><span class='pequeno'>Você publica nesta turma.</span>" : t.eu ? `<br><span class='pequeno'>Você está na lista como ${esc(t.eu.nome)}.</span>` : ""}</p>
            ${t.segredo ? `<button class="botao primario" id="tuPainel" style="margin:6px 0 4px;min-height:44px;padding:10px">Ver resultados da turma</button>` : ""}
            <div class="acoes"><button class="mini roxo" id="tuShare">Convidar</button><button class="mini" id="tuSync">Atualizar</button><button class="mini" id="tuSair">Sair da turma</button></div>`
         : `<p class="pequeno" style="margin:4px 0 8px">Receba as provas e trabalhos que o professor ou o representante publicar.</p>
@@ -1621,7 +1656,7 @@ function abrirConta() {
         : `<p class="pequeno">Disponível quando o app estiver publicado.</p>`}
       <button class="link" id="cdRestaurar" style="margin-top:6px">Já uso em outro celular → recuperar meus dados</button>
     </div>
-    <p class="pequeno" style="text-align:center">Não guardamos nome, e-mail nem fotos. Só o que você salva no app, ligado ao seu código.</p>`);
+    <p class="pequeno" style="text-align:center">Não guardamos e-mail nem fotos. Só o que você salva no app, ligado ao seu código. Se o professor usar lista de chamada, seu nome fica só na turma, e só ele vê as notas de todos.</p>`);
 
   const re = () => abrirConta();
   if ($("#avLigar")) $("#avLigar").onclick = async () => { if (await ativarAvisos()) re(); };
@@ -1645,6 +1680,7 @@ function abrirConta() {
   if ($("#cdCopiar")) $("#cdCopiar").onclick = () => { navigator.clipboard?.writeText(contaCodigo()).then(() => toast("Código copiado "), () => toast(contaCodigo())); };
   if ($("#cdBackup")) $("#cdBackup").onclick = async () => { try { await fazerBackup(); toast("Backup feito "); re(); } catch (e) { toast(e.message, 3500); } };
   $("#cdRestaurar").onclick = abrirRestaurar;
+  $("#cfModo").onclick = () => { fecharModal(); trocarPerfil(ehProfessor() ? "aluno" : "professor"); };
 }
 
 /* ---------- boas-vindas (primeiro uso) ---------- */
@@ -1658,12 +1694,15 @@ function boasVindas() {
     <button class="botao primario" id="bvFoto">Tirar foto da agenda</button>
     <div style="height:8px"></div>
     <button class="botao secundario" id="bvTurma">Tenho o código da turma</button>
+    <div style="height:8px"></div>
+    <button class="botao secundario" id="bvProf">Sou professor</button>
     <button class="link" id="bvRestaurar" style="display:block;margin:10px auto 0">Já uso em outro celular</button>
     <button class="link" data-fechar style="display:block;margin:0 auto;color:var(--suave)">Só quero dar uma olhada</button>`);
   estado.boasVindas = true; salvarLocal();
   $("#bvFoto").onclick = () => { fecharModal(); $("#arquivoAgenda").click(); };
   $("#bvTurma").onclick = () => abrirEntrarTurma();
   $("#bvRestaurar").onclick = abrirRestaurar;
+  $("#bvProf").onclick = () => { fecharModal(); trocarPerfil("professor"); };
 }
 $("#btnConta").onclick = abrirConta;
 
@@ -2375,6 +2414,7 @@ function abrirNotas() {
   const antigos = Object.keys(n.anteriores).sort((a, b) => b - a);
   abrirModal(`
     <div class="topo"><b>Minhas notas</b><button class="fechar" data-fechar>✕</button></div>
+    ${htmlNotasDoProfessor()}
     <div class="linha">
       <div><label class="campo" style="margin-top:0">Ano letivo</label>
         <select id="ntAno">${anos.map((a) => `<option value="${a}" ${a === n.ano ? "selected" : ""}>${a}</option>`).join("")}</select></div>
@@ -3012,6 +3052,7 @@ const CONQUISTAS = [
 ];
 function calcularConquistas() { return CONQUISTAS.map((c) => { const v = Math.min(c.meta, c.v() || 0); return { ...c, atual: v, ok: v >= c.meta }; }); }
 function verificarConquistas() {
+  if (estado.perfil === "professor") return;
   if (!estado.conquistas) { estado.conquistas = calcularConquistas().filter((c) => c.ok).map((c) => c.id); salvarLocal(); return; } // primeira vez: não comemora o que já tinha
   const novas = calcularConquistas().filter((c) => c.ok && !estado.conquistas.includes(c.id));
   if (!novas.length) return;
@@ -3039,7 +3080,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "24";
+const VERSAO_APP = "25";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -3485,10 +3526,364 @@ function DEMO_MATERIAL() {
 }
 
 /* ============================================================
+   MODO PROFESSOR: turmas, lista de alunos, notas e recados
+   ============================================================ */
+function ehProfessor() { return estado.perfil === "professor"; }
+function turmasProf() { return estado.turmasProf || (estado.turmasProf = []); }
+function turmaProfAtiva() { const l = turmasProf(); return l.find((t) => t.codigo === estado.turmaProfAtiva) || l[0] || null; }
+let abaProf = "turma";
+const cacheProf = {}; // código da turma -> dados do servidor
+let buscandoProf = null;
+
+function trocarPerfil(p) {
+  if (p === "professor") {
+    if (!ehProfessor()) {
+      estado.turmaAluno = estado.turma || null;
+      if (estado.turma && estado.turma.segredo && !turmasProf().some((t) => t.codigo === estado.turma.codigo)) turmasProf().push({ ...estado.turma });
+    }
+    estado.perfil = "professor";
+  } else {
+    if (ehProfessor()) estado.turma = estado.turmaAluno || null;
+    estado.perfil = "aluno";
+  }
+  estado.boasVindas = true;
+  salvar(); aplicarPerfil();
+}
+
+function aplicarPerfil() {
+  const prof = ehProfessor();
+  $("#navAlunoIn").classList.toggle("oculto", prof);
+  $("#navProfIn").classList.toggle("oculto", !prof);
+  if (prof) { estado.turma = turmaProfAtiva(); irProf(abaProf); }
+  else irPara("agenda");
+}
+
+function irProf(aba) {
+  abaProf = aba;
+  for (const s of ["#telaAgenda", "#telaCrono", "#telaEstudar", "#telaMais"]) $(s).classList.add("oculto");
+  $("#telaProf").classList.remove("oculto");
+  for (const [a, b] of [["turma", "#navPTurma"], ["notas", "#navPNotas"], ["recados", "#navPRecados"]]) $(b).classList.toggle("ativo", a === aba);
+  window.scrollTo(0, 0);
+  renderProf();
+  carregarProf();
+}
+$("#navPTurma").onclick = () => irProf("turma");
+$("#navPNotas").onclick = () => irProf("notas");
+$("#navPRecados").onclick = () => irProf("recados");
+
+async function carregarProf(forcar = false) {
+  const t = turmaProfAtiva(); if (!t || !ONLINE_DE_VERDADE) return;
+  if (!forcar && cacheProf[t.codigo] && Date.now() - cacheProf[t.codigo].em < 30000) return;
+  if (buscandoProf === t.codigo && !forcar) return;
+  buscandoProf = t.codigo;
+  try {
+    const [d, pub] = await Promise.all([
+      rpc("estudai_prof_ver", { p_codigo: t.codigo, p_segredo: t.segredo }),
+      rpc("estudai_turma_ver", { p_codigo: t.codigo }).catch(() => null),
+    ]);
+    t.nome = d.nome;
+    cacheProf[t.codigo] = { ...d, tarefas: (pub && pub.tarefas) || [], em: Date.now() };
+  } catch (e) {
+    cacheProf[t.codigo] = { ...(cacheProf[t.codigo] || {}), erro: e.message, em: Date.now() };
+  }
+  buscandoProf = null;
+  if (ehProfessor() && !$("#telaProf").classList.contains("oculto")) renderProf();
+}
+// as funções de escrita devolvem a lista atualizada: guarda sem buscar de novo
+function guardarProf(t, d) { cacheProf[t.codigo] = { ...(cacheProf[t.codigo] || {}), ...d, erro: null, em: Date.now() }; renderProf(); }
+
+function seletorTurmas() {
+  const l = turmasProf(), at = turmaProfAtiva();
+  return `<div class="chips" style="margin:4px 0 2px">
+    ${l.map((t) => `<button data-pturma="${esc(t.codigo)}" class="${at && t.codigo === at.codigo ? "ativo" : ""}">${esc(t.nome)}</button>`).join("")}
+    <button id="pNova">＋ Nova turma</button></div>`;
+}
+
+function renderProf() {
+  const alvo = $("#conteudoProf"); if (!alvo) return;
+  const t = turmaProfAtiva();
+  if (!t) {
+    alvo.innerHTML = `
+      <div class="hero">
+        <div class="titulo">Suas turmas</div>
+        <p>Crie uma turma para cada sala. Os alunos entram com o código, escolhem o próprio nome na lista e passam a receber provas, notas e recados.</p>
+        <button class="botao" id="pCriar">Criar minha primeira turma</button>
+      </div>
+      <p class="pequeno" style="margin-top:14px">Já usa o Estudaí como professor em outro celular? Em Conta, use "recuperar meus dados" com o seu código.</p>`;
+    $("#pCriar").onclick = abrirCriarTurma;
+    return;
+  }
+  estado.turma = t;
+  const d = cacheProf[t.codigo];
+  if (!d) carregarProf();
+  const titulo = { turma: t.nome, notas: "Notas", recados: "Recados" }[abaProf];
+  let corpo;
+  if (!d || (!d.alunos && !d.erro)) corpo = `<div class="vazio"><p>Carregando a turma…</p></div>`;
+  else if (d.erro && !d.alunos) corpo = `<div class="aviso">Não consegui abrir a turma: ${esc(d.erro)}</div><button class="botao secundario" id="pTentar" style="margin-top:10px">Tentar de novo</button>`;
+  else corpo = abaProf === "notas" ? profNotasHtml(d) : abaProf === "recados" ? profRecadosHtml(d) : profTurmaHtml(t, d);
+  alvo.innerHTML = `
+    <div class="hero"><div class="titulo">${esc(titulo)}</div></div>
+    ${seletorTurmas()}
+    ${corpo}`;
+  document.querySelectorAll("[data-pturma]").forEach((b) => b.onclick = () => { estado.turmaProfAtiva = b.dataset.pturma; estado.turma = turmaProfAtiva(); salvar(); renderProf(); carregarProf(); });
+  $("#pNova").onclick = abrirCriarTurma;
+  if ($("#pTentar")) $("#pTentar").onclick = () => carregarProf(true);
+  if (d && d.alunos) ({ turma: ligarProfTurma, notas: ligarProfNotas, recados: ligarProfRecados })[abaProf](t, d);
+}
+
+/* ---------- aba Turma ---------- */
+function profTurmaHtml(t, d) {
+  const entraram = d.alunos.filter((a) => a.entrou).length;
+  const meus = estado.materiais.filter((m) => !m.deTurma).sort((a, b) => b.criado - a.criado).slice(0, 8);
+  return `
+    <div class="card" style="margin-top:10px">
+      <div class="pequeno">Código para os alunos</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="font-size:28px;font-weight:800;letter-spacing:4px;color:var(--roxo)">${esc(t.codigo)}</div>
+        <button class="mini roxo" id="pConvidar">Convidar</button>
+      </div>
+    </div>
+
+    <h3>Alunos · ${entraram} de ${d.alunos.length} entraram</h3>
+    <div class="card">
+      ${d.alunos.length ? d.alunos.map((a) => `
+        <div class="aluno-linha">
+          <span class="ponto ${a.entrou ? "on" : ""}" title="${a.entrou ? "Já entrou" : "Ainda não entrou"}"></span>
+          <span class="nome">${esc(a.nome)}</span>
+          ${a.entrou ? `<button class="mini" data-liberar="${a.id}">Liberar</button>` : ""}
+          <button class="mini" data-tirar="${a.id}" aria-label="Tirar ${esc(a.nome)} da lista">✕</button>
+        </div>`).join("") : `<p class="pequeno" style="margin:0">Ainda não tem ninguém na lista. Cole os nomes abaixo, um por linha, do jeito que estão na chamada.</p>`}
+      <textarea id="pNomes" rows="${d.alunos.length ? 2 : 5}" placeholder="Ana Souza&#10;Bruno Lima&#10;..." style="margin-top:10px"></textarea>
+      <button class="botao secundario" id="pAddNomes" style="margin-top:8px">Adicionar à lista</button>
+      <p class="pequeno" style="margin:8px 0 0">Verde: o aluno já escolheu o nome no app. "Liberar" serve para quando ele trocou de celular ou escolheu o nome errado.</p>
+    </div>
+
+    <h3>Provas e trabalhos</h3>
+    <button class="botao primario" id="pFoto">Fotografar o quadro e enviar</button>
+    ${d.tarefas && d.tarefas.length ? `<div class="card" style="margin-top:10px">${d.tarefas.map((x) => `
+      <div class="aluno-linha"><span class="nome">${esc(TIPOS[x.tipo] || "Atividade")}: ${esc(x.titulo)}<br><span class="pequeno">${esc([x.materia, x.data ? textoQuando(x.data) : ""].filter(Boolean).join(" · "))}</span></span>
+      <button class="mini" data-tarefa="${x.id}">Tirar</button></div>`).join("")}</div>` : `<p class="pequeno">Nada enviado nesta turma ainda.</p>`}
+
+    <h3>Material de estudo</h3>
+    <button class="botao secundario" id="pMaterial">Criar material a partir do caderno ou livro</button>
+    ${meus.length ? `<div class="lista" style="margin-top:10px">${meus.map((m) => `
+      <button class="card" data-pmat="${m.id}" style="text-align:left;width:100%"><b>${esc(m.titulo)}</b><br><span class="pequeno">${m.origem ? "Enviado para a turma" : "Toque para abrir e enviar para a turma"}</span></button>`).join("")}</div>` : ""}
+    <button class="botao fantasma" id="pResultados" style="margin-top:6px">Ver resultados dos simulados</button>`;
+}
+
+function ligarProfTurma(t, d) {
+  $("#pConvidar").onclick = compartilharTurma;
+  $("#pAddNomes").onclick = async () => {
+    const nomes = $("#pNomes").value.split(/\n|;/).map((x) => x.replace(/^\s*\d+[\s.)-]*/, "").trim()).filter(Boolean);
+    if (!nomes.length) { toast("Escreva pelo menos um nome."); return; }
+    if (d.alunos.length + nomes.length > 80) { toast("A lista aceita até 80 alunos por turma.", 3500); return; }
+    $("#pAddNomes").disabled = true;
+    try { guardarProf(t, await rpc("estudai_prof_alunos_adicionar", { p_codigo: t.codigo, p_segredo: t.segredo, p_nomes: nomes })); toast("Lista atualizada"); }
+    catch (e) { toast(e.message, 3500); $("#pAddNomes").disabled = false; }
+  };
+  document.querySelectorAll("[data-tirar]").forEach((b) => b.onclick = async () => {
+    const a = d.alunos.find((x) => x.id === b.dataset.tirar);
+    if (!confirm(`Tirar ${a.nome} da lista? As notas lançadas para este aluno também são apagadas.`)) return;
+    try { guardarProf(t, await rpc("estudai_prof_aluno_remover", { p_codigo: t.codigo, p_segredo: t.segredo, p_aluno: a.id })); } catch (e) { toast(e.message, 3500); }
+  });
+  document.querySelectorAll("[data-liberar]").forEach((b) => b.onclick = async () => {
+    const a = d.alunos.find((x) => x.id === b.dataset.liberar);
+    if (!confirm(`Liberar o nome ${a.nome}? O aluno vai poder escolher o nome de novo, em qualquer celular.`)) return;
+    try { guardarProf(t, await rpc("estudai_prof_aluno_liberar", { p_codigo: t.codigo, p_segredo: t.segredo, p_aluno: a.id })); toast("Nome liberado"); } catch (e) { toast(e.message, 3500); }
+  });
+  $("#pFoto").onclick = () => $("#arquivoAgenda").click();
+  document.querySelectorAll("[data-tarefa]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Tirar esta atividade da agenda dos alunos?")) return;
+    try { await rpc("estudai_turma_remover", { p_codigo: t.codigo, p_segredo: t.segredo, p_id: b.dataset.tarefa }); carregarProf(true); toast("Atividade retirada"); } catch (e) { toast(e.message, 3500); }
+  });
+  $("#pMaterial").onclick = () => novoEstudo(null);
+  document.querySelectorAll("[data-pmat]").forEach((b) => b.onclick = () => abrirMaterial(b.dataset.pmat));
+  $("#pResultados").onclick = abrirPainelTurma;
+}
+
+/* ---------- aba Notas ---------- */
+function fmtNota(v) { return v == null ? "–" : String(Math.round(v * 100) / 100).replace(".", ","); }
+function mediaTurma(av) {
+  const v = Object.values(av.notas || {}).map(Number).filter((x) => !isNaN(x));
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+function profNotasHtml(d) {
+  if (!d.alunos.length) return `<div class="card" style="margin-top:10px"><p style="margin:0">Para lançar notas, primeiro monte a lista de alunos na aba Turma.</p><button class="botao secundario" id="pIrTurma" style="margin-top:10px">Ir para a lista de alunos</button></div>`;
+  return `
+    <button class="botao primario" id="pNovaAv" style="margin-top:10px">Lançar notas de uma avaliação</button>
+    <p class="pequeno">Cada aluno vê só a própria nota, em Minhas notas. Ela aparece no app dele na próxima vez que ele abrir.</p>
+    ${d.avaliacoes.length ? `<div class="lista">${d.avaliacoes.map((v) => {
+      const n = Object.keys(v.notas || {}).length, med = mediaTurma(v);
+      return `<button class="card" data-av="${v.id}" style="text-align:left;width:100%">
+        <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(v.titulo)}</b><span style="font-weight:800">${med == null ? "–" : fmtNota(med)}</span></div>
+        <div class="pequeno">${esc([v.materia, v.periodo ? `${v.periodo}º período` : "", `${n} de ${d.alunos.length} notas`, `vale ${fmtNota(v.max)}`].filter(Boolean).join(" · "))}</div>
+      </button>`; }).join("")}</div>` : `<div class="vazio"><p>Nenhuma avaliação lançada ainda.</p></div>`}`;
+}
+function ligarProfNotas(t, d) {
+  if ($("#pIrTurma")) { $("#pIrTurma").onclick = () => irProf("turma"); return; }
+  $("#pNovaAv").onclick = () => editarAvaliacao(t, d, null);
+  document.querySelectorAll("[data-av]").forEach((b) => b.onclick = () => editarAvaliacao(t, d, d.avaliacoes.find((v) => v.id === b.dataset.av)));
+}
+function lerNota(txt) {
+  const s = String(txt || "").trim().replace(",", ".");
+  if (!s) return null;
+  const v = Number(s);
+  return isNaN(v) ? NaN : v;
+}
+function editarAvaliacao(t, d, av) {
+  const v = av || { titulo: "", materia: "", periodo: null, data: null, max: 10, notas: {} };
+  abrirModal(`
+    <div class="topo"><b>${av ? "Editar notas" : "Lançar notas"}</b><button class="fechar" data-fechar>✕</button></div>
+    <label class="campo" style="margin-top:0">Avaliação</label>
+    <input type="text" id="avTitulo" maxlength="80" value="${esc(v.titulo)}" placeholder="Ex.: Prova 1, Trabalho de grupo">
+    <div class="linha">
+      <div><label class="campo">Matéria</label><input type="text" id="avMateria" list="listaMateriasAv" maxlength="40" value="${esc(v.materia || "")}"></div>
+      <div><label class="campo">Período</label><select id="avPeriodo"><option value="">–</option>${[1, 2, 3, 4].map((p) => `<option value="${p}" ${v.periodo === p ? "selected" : ""}>${p}º</option>`).join("")}</select></div>
+    </div>
+    <div class="linha">
+      <div><label class="campo">Data</label><input type="date" id="avData" value="${v.data || ""}"></div>
+      <div><label class="campo">Vale</label><input type="text" inputmode="decimal" id="avMax" value="${fmtNota(v.max)}"></div>
+    </div>
+    <datalist id="listaMateriasAv">${MATERIAS.map((m) => `<option value="${m}">`).join("")}</datalist>
+    <h3>Notas</h3>
+    <div class="card">${d.alunos.map((a) => `
+      <div class="nota-linha"><span>${esc(a.nome)}</span><input type="text" inputmode="decimal" data-nota-aluno="${a.id}" value="${v.notas && v.notas[a.id] != null ? fmtNota(v.notas[a.id]) : ""}" placeholder="–"></div>`).join("")}
+    </div>
+    <p class="pequeno">Deixe em branco quem ainda não tem nota.</p>
+    <button class="botao primario" id="avSalvar">Salvar e enviar aos alunos</button>
+    ${av ? `<button class="botao fantasma" id="avApagar" style="margin-top:6px">Apagar esta avaliação</button>` : ""}`);
+  const primeiro = document.querySelector("[data-nota-aluno]");
+  $("#avSalvar").onclick = async () => {
+    const titulo = $("#avTitulo").value.trim();
+    if (!titulo) { toast("Dê um nome para a avaliação."); return; }
+    const max = lerNota($("#avMax").value);
+    if (!max || isNaN(max) || max <= 0) { toast("Confira quanto vale a avaliação."); return; }
+    const notas = {};
+    for (const el of document.querySelectorAll("[data-nota-aluno]")) {
+      const n = lerNota(el.value);
+      if (n != null && (isNaN(n) || n < 0 || n > max)) { el.focus(); toast(`Nota inválida: use um número de 0 a ${fmtNota(max)}.`, 3500); return; }
+      notas[el.dataset.notaAluno] = n;
+    }
+    $("#avSalvar").disabled = true;
+    try {
+      const r = await rpc("estudai_prof_avaliacao_salvar", { p_codigo: t.codigo, p_segredo: t.segredo, p_av: {
+        id: av ? av.id : null, titulo, materia: $("#avMateria").value.trim(), periodo: $("#avPeriodo").value || null,
+        data: $("#avData").value || null, max, notas } });
+      fecharModal(); guardarProf(t, r);
+      toast("Notas salvas e enviadas");
+    } catch (e) { toast(e.message, 3500); $("#avSalvar").disabled = false; }
+  };
+  if ($("#avApagar")) $("#avApagar").onclick = async () => {
+    if (!confirm(`Apagar "${v.titulo}" e todas as notas dela? Os alunos deixam de ver.`)) return;
+    try { const r = await rpc("estudai_prof_avaliacao_remover", { p_codigo: t.codigo, p_segredo: t.segredo, p_id: av.id }); fecharModal(); guardarProf(t, r); } catch (e) { toast(e.message, 3500); }
+  };
+  if (!av) $("#avTitulo").focus(); else if (primeiro) primeiro.focus();
+}
+
+/* ---------- aba Recados ---------- */
+function dataCurta(iso) { return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }
+function profRecadosHtml(d) {
+  return `
+    <div class="card" style="margin-top:10px">
+      <textarea id="pRecado" rows="3" maxlength="600" placeholder="Ex.: Amanhã a aula é no laboratório. Tragam jaleco."></textarea>
+      <button class="botao primario" id="pEnviarRecado" style="margin-top:8px">Enviar para a turma</button>
+      <p class="pequeno" style="margin:8px 0 0">Aparece no topo da Agenda de todos os alunos da turma.</p>
+    </div>
+    ${d.recados.length ? d.recados.map((r) => `
+      <div class="recado"><div class="de"><span>${dataCurta(r.criado)}</span><button data-rrem="${r.id}" aria-label="Apagar recado">✕</button></div>${esc(r.texto)}</div>`).join("")
+    : `<div class="vazio"><p>Nenhum recado enviado ainda.</p></div>`}`;
+}
+function ligarProfRecados(t, d) {
+  $("#pEnviarRecado").onclick = async () => {
+    const texto = $("#pRecado").value.trim();
+    if (!texto) { toast("Escreva o recado."); return; }
+    $("#pEnviarRecado").disabled = true;
+    try { guardarProf(t, await rpc("estudai_prof_recado_enviar", { p_codigo: t.codigo, p_segredo: t.segredo, p_texto: texto })); toast("Recado enviado"); }
+    catch (e) { toast(e.message, 3500); $("#pEnviarRecado").disabled = false; }
+  };
+  document.querySelectorAll("[data-rrem]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Apagar este recado? Ele some do app dos alunos.")) return;
+    try { guardarProf(t, await rpc("estudai_prof_recado_remover", { p_codigo: t.codigo, p_segredo: t.segredo, p_id: b.dataset.rrem })); } catch (e) { toast(e.message, 3500); }
+  });
+}
+
+/* ---------- lado do aluno: nome na lista, notas e recados ---------- */
+let perguntouNome = false;
+async function atualizarAlunoNaTurma(avisar) {
+  const t = estado.turma; if (!t || t.segredo || ehProfessor()) return;
+  const r = await rpc("estudai_aluno_ver", { p_codigo: t.codigo, p_aluno: contaCodigo() });
+  if (!r) return;
+  aplicarDadosAluno(r, avisar);
+  if (r.tem_lista && !r.eu && r.livres.length && !perguntouNome && !$("#camadaModal").innerHTML) { perguntouNome = true; abrirEscolherNome(r.livres); }
+}
+function aplicarDadosAluno(r, avisar) {
+  const t = estado.turma; if (!t) return;
+  t.eu = r.eu || null;
+  const vistos = new Set(estado.recadosVistos || []);
+  const novos = (r.recados || []).filter((x) => !vistos.has(x.id));
+  estado.recados = r.recados || [];
+  const antes = JSON.stringify(estado.notasProf || []);
+  estado.notasProf = r.notas || [];
+  const notaNova = antes !== JSON.stringify(estado.notasProf) && estado.notasProf.length;
+  salvar();
+  if (!$("#telaAgenda").classList.contains("oculto")) renderAgenda();
+  if (avisar && novos.length) toast(`Recado do professor: ${novos[0].texto.slice(0, 90)}`, 4500);
+  else if (avisar && notaNova) toast("Nota nova do professor em Minhas notas", 3500);
+}
+function abrirEscolherNome(livres) {
+  const t = estado.turma; if (!t) return;
+  abrirModal(`
+    <div class="topo"><b>Qual é o seu nome?</b><button class="fechar" data-fechar>✕</button></div>
+    <p class="pequeno" style="margin-top:0">O professor da turma ${esc(t.nome)} montou a lista de chamada. Escolha o seu nome para receber as suas notas. Só você e o professor veem as suas notas.</p>
+    <div class="lista">${livres.map((a) => `<button class="card" data-eu="${a.id}" style="text-align:left;width:100%;font-weight:700">${esc(a.nome)}</button>`).join("")}</div>
+    <p class="pequeno">Não achou o seu nome? Fale com o professor. Dá para escolher depois em Conta.</p>`);
+  document.querySelectorAll("[data-eu]").forEach((b) => b.onclick = async () => {
+    const a = livres.find((x) => x.id === b.dataset.eu);
+    if (!confirm(`Você é ${a.nome}? Depois de escolher, só o professor consegue trocar.`)) return;
+    try {
+      const r = await rpc("estudai_aluno_escolher", { p_codigo: t.codigo, p_aluno: contaCodigo(), p_id: a.id });
+      fecharModal(); aplicarDadosAluno(r, false); toast(`Pronto, ${a.nome.split(" ")[0]}! Suas notas vão aparecer em Minhas notas.`, 3500);
+    } catch (e) { toast(e.message, 4000); }
+  });
+}
+function htmlRecadosAluno() {
+  if (ehProfessor() || !estado.turma) return "";
+  const lidos = new Set(estado.recadosVistos || []);
+  const lista = (estado.recados || []).filter((r) => !lidos.has(r.id) && Date.now() - new Date(r.criado).getTime() < 14 * 86400000).slice(0, 3);
+  return lista.map((r) => `<div class="recado"><div class="de"><span>Recado do professor · ${dataCurta(r.criado)}</span><button data-lido="${r.id}" aria-label="Dispensar recado">✕</button></div>${esc(r.texto)}</div>`).join("");
+}
+$("#resumoDia").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-lido]"); if (!b) return;
+  estado.recadosVistos = [...(estado.recadosVistos || []), b.dataset.lido].slice(-200);
+  salvar(); renderAgenda();
+});
+function htmlNotasDoProfessor() {
+  const l = ehProfessor() ? [] : estado.notasProf || [];
+  const t = estado.turma;
+  let topo = "";
+  if (t && !t.segredo && !ehProfessor() && !t.eu) topo = `<button class="link" id="ntEscolherNome" style="padding:0 0 8px">Escolher meu nome na lista da turma</button>`;
+  if (!l.length) return topo;
+  return `${topo}<b style="display:block;margin:2px 0 6px">Lançadas pelo professor</b>
+    <div class="card" style="margin-bottom:12px">${l.map((n) => `
+      <div class="nota-linha"><span><b>${esc(n.titulo)}</b><br><span class="pequeno">${esc([n.materia, n.periodo ? `${n.periodo}º período` : "", n.data ? new Date(n.data + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : ""].filter(Boolean).join(" · "))}</span></span>
+      <b style="font-size:18px">${fmtNota(n.nota)}<span class="pequeno"> / ${fmtNota(n.max)}</span></b></div>`).join("")}</div>`;
+}
+document.addEventListener("click", async (ev) => {
+  if (!ev.target.closest("#ntEscolherNome")) return;
+  const t = estado.turma; if (!t) return;
+  try {
+    const r = await rpc("estudai_aluno_ver", { p_codigo: t.codigo, p_aluno: contaCodigo() });
+    if (!r || !r.tem_lista) { toast("O professor ainda não montou a lista de alunos.", 3500); return; }
+    if (!r.livres.length) { toast("Todos os nomes já foram escolhidos. Fale com o professor.", 3500); return; }
+    abrirEscolherNome(r.livres);
+  } catch (e) { toast(e.message, 3500); }
+});
+
+/* ============================================================
    INÍCIO
    ============================================================ */
 $("#dataHoje").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" });
-renderAgenda();
+if (ehProfessor()) aplicarPerfil(); else renderAgenda();
 registrarUso("abriu", window.matchMedia && matchMedia("(display-mode: standalone)").matches ? "app instalado" : "navegador");
 reenviarFeedbacks();
 window.addEventListener("online", reenviarFeedbacks);
