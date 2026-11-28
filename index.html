@@ -42,11 +42,11 @@
   .botao:disabled{opacity:.5}
   .linha{display:flex;gap:10px}
   .linha > *{flex:1}
-  .hero{background:linear-gradient(135deg,var(--roxo),var(--roxo2));color:#fff;border-radius:22px;padding:18px;margin-top:6px}
-  .hero p{margin:4px 0 14px;opacity:.92}
-  .hero .titulo{font-size:19px;font-weight:800}
-  .hero .botao{background:#fff;color:var(--roxo);box-shadow:none}
-  .hero .botao.claro{background:rgba(255,255,255,.18);color:#fff}
+  .hero{padding:4px 2px 0;margin-top:6px}
+  .hero p{margin:4px 0 14px;color:var(--suave)}
+  .hero .titulo{font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
+  .hero .botao{background:var(--roxo);color:#fff}
+  .hero .botao.claro{background:var(--roxo-claro);color:var(--roxo)}
   .aviso{background:var(--laranja-claro);color:#8a3a00;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
   .lista{display:flex;flex-direction:column;gap:10px}
   .tarefa{display:flex;gap:12px;align-items:flex-start}
@@ -73,7 +73,7 @@
   nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--borda);padding:8px 16px calc(8px + env(safe-area-inset-bottom));z-index:10}
   nav .in{max-width:560px;margin:0 auto;display:flex;gap:8px}
   nav button{flex:1;min-width:0;border:0;background:transparent;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--suave)}
-  nav button .i{font-size:22px}
+  nav button .i{display:flex;height:24px}
   nav button.ativo{background:var(--roxo-claro);color:var(--roxo)}
   .material{display:flex;gap:12px;align-items:center}
   .material .icone{flex:0 0 46px;height:46px;border-radius:14px;background:var(--roxo-claro);display:grid;place-items:center;font-size:22px}
@@ -196,10 +196,10 @@
 
 <nav>
   <div class="in">
-    <button id="navAgenda" class="ativo"><span class="i">🗓️</span>Agenda</button>
-    <button id="navCrono"><span class="i">⏰</span>Cronograma</button>
-    <button id="navEstudar"><span class="i">🧠</span>Estudar</button>
-    <button id="navMais"><span class="i">🧰</span>Mais</button>
+    <button id="navAgenda" class="ativo"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span>Agenda</button>
+    <button id="navCrono"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Cronograma</button>
+    <button id="navEstudar"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5c3-1.3 6.5-1.3 9.5 1 3-2.3 6.5-2.3 9.5-1v12c-3-1.3-6.5-1.3-9.5 1-3-2.3-6.5-2.3-9.5-1z"/><path d="M12 7.5v12"/></svg></span>Estudar</button>
+    <button id="navMais"><span class="i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>Mais</button>
   </div>
 </nav>
 
@@ -741,7 +741,7 @@ function renderMateriais() {
   if (!estado.materiais.length) {
     html = `
       <div class="vazio" style="padding-bottom:6px"><div class="em">📖</div>
-        <p>Nenhum material ainda.<br>Fotografe até 6 páginas do caderno sobre o assunto da prova.</p>
+        <p>Nenhum material ainda.<br>Cabem até 6 páginas por material.</p>
       </div>`;
   } else {
     const lista = [...estado.materiais].sort((a, b) => b.criado - a.criado);
@@ -2141,7 +2141,6 @@ function renderHoje() {
     alvo.innerHTML = `
       <h3>Comece por aqui</h3>
       <div class="lista">
-        <button class="card" data-hoje="${acao(() => $("#btnFotoAgenda").click())}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span style="font-size:26px">📷</span><span><b>Fotografar a agenda ou o quadro</b><br><span class="pequeno">Eu anoto as provas e trabalhos com as datas</span></span></button>
         <button class="card" data-hoje="${acao(() => abrirDuvida())}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span style="font-size:26px">🙋</span><span><b>Tirar uma dúvida de exercício</b><br><span class="pequeno">Foto do exercício e eu explico passo a passo</span></span></button>
         <button class="card" data-hoje="${acao(() => { irPara("crono"); if (!estado.rotina) configurarRotina(); })}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span style="font-size:26px">⏰</span><span><b>Montar meu cronograma</b><br><span class="pequeno">Conto seus horários e eu organizo a semana</span></span></button>
         ${!estado.turma ? `<button class="card" data-hoje="${acao(() => abrirEntrarTurma())}" style="text-align:left;display:flex;gap:12px;align-items:center;width:100%"><span style="font-size:26px">👥</span><span><b>Entrar na minha turma</b><br><span class="pequeno">Com o código do professor ou do representante</span></span></button>` : ""}
@@ -2213,11 +2212,7 @@ function renderMais() {
   const c = estado.contadores || {};
   const ganhas = calcularConquistas().filter((x) => x.ok).length;
   $("#conteudoMais").innerHTML = `
-    <div class="hero">
-      <div class="titulo">Mais ferramentas.</div>
-      <p>Revisão rápida, foco, notas, redação e a mochila de amanhã.</p>
-    </div>
-    <div class="lista" style="margin-top:12px">
+    <div class="lista" style="margin-top:6px">
       ${item("mRevisao", "🧠", "Revisão do dia", (() => { const r = filaRevisao(); return r.total ? `${r.total} ${r.total === 1 ? "cartão" : "cartões"} para hoje · 5 minutinhos` : estado.materiais.some((m) => !m.banco && m.flashcards.length) ? "Tudo revisado por hoje ✓" : "Cartões de todos os materiais, no tempo certo"; })())}
       ${item("mRelampago", "⚡", "Quiz relâmpago", "5 perguntas misturadas dos seus simulados")}
       ${item("mFamilia", "👨‍👩‍👧", "Resumo da semana", "Mande para a família pelo WhatsApp")}
@@ -2226,7 +2221,6 @@ function renderMais() {
       ${item("mRedacao", "✍️", "Corrigir redação", "Nota estilo ENEM ou da escola, com dicas")}
       ${item("mMochila", "🎒", "Mochila de amanhã", "O que levar, pelo seu horário e pela agenda")}
       ${item("mConq", "🏅", "Conquistas", `${ganhas} de ${CONQUISTAS.length} conquistadas`)}
-      ${item("mDuvida", "🙋", "Tira-dúvida", "Foto do exercício e explicação passo a passo")}
       ${item("mConta", "⚙️", "Conta, turma e avisos", "Código de recuperação, turma e notificações")}
     </div>
     <p class="pequeno" style="text-align:center;margin-top:14px">EstudAÍ · versão ${VERSAO_APP}</p>`;
@@ -2238,7 +2232,6 @@ function renderMais() {
   $("#mRedacao").onclick = abrirRedacao;
   $("#mMochila").onclick = abrirMochila;
   $("#mConq").onclick = abrirConquistas;
-  $("#mDuvida").onclick = () => abrirDuvida();
   $("#mConta").onclick = abrirConta;
 }
 
@@ -3046,7 +3039,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "21";
+const VERSAO_APP = "23";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
