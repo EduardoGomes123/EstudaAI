@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     .eq("ativo", true).eq("hora", hora);
   if (error) return new Response(JSON.stringify({ erro: error.message }), { status: 500 });
 
-  // atividades das turmas (para quem ainda não abriu o app desde que o professor publicou)
+  // atividades das turmas (para quem ainda não abriu o app desde que o representante publicou)
   const turmasCache: Record<string, Tarefa[]> = {};
   async function tarefasDaTurma(codigo: string): Promise<Tarefa[]> {
     if (turmasCache[codigo]) return turmasCache[codigo];
