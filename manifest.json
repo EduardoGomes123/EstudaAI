@@ -1,7 +1,7 @@
 {
-  "name": "Escolaí",
-  "short_name": "Escolaí",
-  "description": "Agenda, notas e recados da escola para alunos, responsáveis, professores e direção.",
+  "name": "Estudaí",
+  "short_name": "Estudaí",
+  "description": "Foto do quadro vira agenda. Foto do caderno vira resumo, flashcards e simulado.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F7F6FB",

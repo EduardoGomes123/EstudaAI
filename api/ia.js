@@ -1,4 +1,4 @@
-// Escolaí — função da IA (Vercel Serverless Function).
+// Estudaí — função da IA (Vercel Serverless Function).
 // Recebe fotos do app e devolve JSON com tarefas (modo "agenda")
 // ou material de estudo (modo "estudo"), usando a camada grátis do Gemini.
 //
@@ -207,6 +207,39 @@ Responda SOMENTE com JSON neste formato:
 - Se as fotos estiverem ilegíveis ou não forem de conteúdo escolar, responda {"erro":"explicação curta"}.`;
 }
 
+// Prova corrigida: o que o aluno errou, por quê, no que focar e questões novas nos pontos fracos
+function promptProva({ materia }) {
+  return `Você é um professor experiente do ensino fundamental e médio no Brasil. O aluno mandou fotos de uma PROVA JÁ CORRIGIDA${materia ? ` de ${materia}` : ""}.
+Leia as questões, as respostas do aluno e as marcas de correção (certo, errado, meio certo, nota escrita pelo professor).
+Responda SOMENTE com JSON válido neste formato:
+{
+  "titulo": "Prova de <matéria>: <assunto principal>",
+  "materia": "nome da matéria",
+  "nota": "a nota escrita na prova, como aparece (ex.: 7,5/10), ou vazio se não aparecer",
+  "acertos": ["assuntos que o aluno acertou, curtos"],
+  "erros": [{"questao": "número ou começo da questão", "assunto": "assunto da questão", "o_que_errou": "o que exatamente ele fez de errado, citando a resposta dele", "como_acertar": "o caminho certo em 1 a 3 frases"}],
+  "focos": [{"assunto": "assunto para estudar", "por_que": "qual erro da prova mostra isso", "como_estudar": "um jeito concreto de treinar, em 1 frase"}],
+  "resumo": ["de 5 a 8 tópicos curtos com o que revisar, do mais importante para o menos"],
+  "flashcards": [{"frente": "pergunta ou termo", "verso": "resposta curta"}],
+  "quiz": [{"pergunta": "", "opcoes": ["", "", "", ""], "correta": 0, "explicacao": "por que essa é a certa, em 1 ou 2 frases"}],
+  "aviso": "vazio, ou uma frase se a foto estiver ilegível ou não for uma prova corrigida"
+}
+Regras:
+- Liste em "erros" todas as questões erradas ou meio certas que der para ler. Se não houver correção na foto, avalie você mesmo as respostas e diga isso no "aviso".
+- "focos": de 2 a 4, do assunto que mais pesou na nota para o que menos pesou. Baseie cada um num erro real da prova.
+- "quiz": de 8 a 10 questões NOVAS, parecidas com as que ele errou (mesmo assunto e nível), nunca cópia das questões da prova. Sempre 4 opções, só uma certa, "correta" é o índice de 0 a 3, e varie a posição da certa.
+- "flashcards": de 6 a 10, só dos assuntos em que ele errou.
+- Fale com o aluno usando "você". Não invente questões que não estão na foto.`;
+}
+function promptProvaMais({ materia, focos, erros }) {
+  return `Você é um professor do ensino fundamental e médio no Brasil. Um aluno fez uma prova${materia ? ` de ${materia}` : ""} e errou nestes assuntos:
+${focos.map((f) => `- ${f}`).join("\n")}
+${erros.length ? `Erros que ele cometeu:\n${erros.map((e) => `- ${e}`).join("\n")}` : ""}
+Crie 8 questões NOVAS de múltipla escolha para ele treinar exatamente esses pontos, do mais fácil para o mais difícil.
+Responda SOMENTE com JSON válido: {"quiz": [{"pergunta": "", "opcoes": ["", "", "", ""], "correta": 0, "explicacao": "por que essa é a certa, em 1 ou 2 frases"}]}
+Sempre 4 opções, só uma certa, "correta" é o índice de 0 a 3, e varie a posição da certa.`;
+}
+
 function promptMapa({ titulo, texto }) {
   return `Você cria mapas mentais para estudantes brasileiros do ensino fundamental e médio.
 Assunto: ${titulo || "conteúdo de estudo"}.
@@ -311,7 +344,7 @@ module.exports = async (req, res) => {
   if (typeof dados === "string") { try { dados = JSON.parse(dados); } catch { return resposta(400, { erro: "Pedido inválido." }); } }
 
   const { modo, fotos, hoje, materia, assunto } = dados || {};
-  if (!["agenda", "estudo", "horario", "mapa", "banco", "enem", "duvida", "redacao", "boletim", "transcrever"].includes(modo)) return resposta(400, { erro: "Modo inválido." });
+  if (!["agenda", "estudo", "horario", "mapa", "banco", "enem", "duvida", "redacao", "boletim", "transcrever", "prova", "prova_mais"].includes(modo)) return resposta(400, { erro: "Modo inválido." });
 
   // Questões oficiais do ENEM funcionam mesmo sem a chave (só ficam sem explicação da IA)
   if (modo === "enem") {
@@ -384,6 +417,28 @@ module.exports = async (req, res) => {
       { text: promptRedacao({ tema: String(dados.tema || "").slice(0, 300), tipo: dados.tipo === "escola" ? "escola" : "enem", texto }) },
       ...lista.map((f) => ({ inline_data: { mime_type: f.mime, data: f.data } })),
     ], modo);
+  }
+
+  if (modo === "prova") {
+    const lista = Array.isArray(fotos) ? fotos.slice(0, MAX_FOTOS) : [];
+    if (!lista.length) return resposta(400, { erro: "Tire foto da prova corrigida." });
+    let soma = 0;
+    for (const f of lista) {
+      if (!f || typeof f.data !== "string" || !/^image\/(jpeg|png|webp)$/.test(f.mime || "")) return resposta(400, { erro: "Formato de foto inválido." });
+      soma += f.data.length;
+    }
+    if (soma > MAX_BYTES_TOTAL) return resposta(413, { erro: "As fotos ficaram grandes demais. Tente com menos páginas." });
+    return responderComIA(chave, [
+      { text: promptProva({ materia: String(materia || "").slice(0, 60) }) },
+      ...lista.map((f) => ({ inline_data: { mime_type: f.mime, data: f.data } })),
+    ], modo);
+  }
+
+  if (modo === "prova_mais") {
+    const focos = (Array.isArray(dados.focos) ? dados.focos : []).map((x) => String(x || "").slice(0, 200)).filter(Boolean).slice(0, 6);
+    const erros = (Array.isArray(dados.erros) ? dados.erros : []).map((x) => String(x || "").slice(0, 300)).filter(Boolean).slice(0, 10);
+    if (!focos.length) return resposta(400, { erro: "Faltam os assuntos para treinar." });
+    return responderComIA(chave, [{ text: promptProvaMais({ materia: String(materia || "").slice(0, 60), focos, erros }) }], modo);
   }
 
   if (modo === "duvida") {

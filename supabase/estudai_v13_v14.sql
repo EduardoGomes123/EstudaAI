@@ -1,0 +1,8 @@
+-- EstudAÍ v13 e v14 (já aplicados no Supabase: "estudai_v13_responsavel_conta" e "estudai_v14_mural_representante").
+-- v13: o app deixa de ter modo professor/direção. estudai_turma_criar(p_nome, p_escola) volta a criar turma sem PIN
+--      (representante). Responsável: tabela estudai_resp_contas (código -> conta do aluno);
+--      estudai_conta_codigo_resp(p_conta) gera/troca o código; estudai_resp_conta_ver(p_resp) devolve nome,
+--      provas e trabalhos pendentes, boletim e análises de prova do último backup do aluno.
+-- v14: mural da turma (estudai_turma_mural: materia, local, informe, dica). estudai_mural_ver(p_codigo) para todos;
+--      estudai_mural_salvar / estudai_mural_remover só para o representante (segredo da turma).
+-- As tabelas e funções de professor/direção/NAP das versões 6 a 12 continuam no banco, sem uso pelo app.
