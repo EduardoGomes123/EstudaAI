@@ -1,6 +1,6 @@
-// Estudaí — guarda a "casca" do app para abrir rápido e funcionar sem internet
+// Escolaí — guarda a "casca" do app para abrir rápido e funcionar sem internet
 // (a IA continua precisando de internet).
-const CACHE = "estudai-v32";
+const CACHE = "estudai-v33";
 const ARQUIVOS = ["/", "/index.html", "/manifest.json", "/icon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -28,8 +28,8 @@ self.addEventListener("fetch", (e) => {
 // Avisos no celular (enviados pelo Supabase, função estudai-lembretes)
 self.addEventListener("push", (e) => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: "Estudaí", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Estudaí", {
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: "Escolaí", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Escolaí", {
     body: d.body || "Tem atividade chegando na sua agenda.",
     icon: "/icon-192.png",
     badge: "/icon-192.png",

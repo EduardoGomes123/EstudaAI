@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Estudaí</title>
-<meta name="description" content="Tire foto do quadro e o Estudaí organiza suas provas. Tire foto do caderno e ele cria resumo, flashcards e simulado.">
+<title>Escolaí</title>
+<meta name="description" content="Agenda, notas e recados da escola num lugar só: para alunos, responsáveis, professores e direção.">
 <meta name="theme-color" content="#5B3DF5">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Estudaí">
+<meta name="apple-mobile-web-app-title" content="Escolaí">
 <style>
   :root{
     --roxo:#5B3DF5; --roxo2:#7C62FF; --roxo-claro:#EEEAFF;
@@ -187,7 +187,7 @@
 <body>
 <div class="app">
   <header>
-    <div class="logo"><div>Estuda<span>í</span></div></div>
+    <div class="logo"><div>Escola<span>í</span></div></div>
     <div class="topo-dir">
       <div style="display:flex;gap:6px"><button class="mini roxo" id="btnFeedback">Opinar</button><button class="mini" id="btnConta" aria-label="Minha conta, turma e avisos">Conta</button></div>
       <div class="data-hoje" id="dataHoje"></div>
@@ -273,7 +273,7 @@
 
 <script>
 /* ============================================================
-   Estudaí — protótipo
+   Escolaí — protótipo
    Dados ficam só neste aparelho (localStorage).
    A IA roda na função /api/ia (Gemini).
    ============================================================ */
@@ -780,7 +780,7 @@ function baixarLembrete(t) {
   const limpar = (s) => String(s || "").replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
   const nome = `${TIPOS[t.tipo]}${t.materia ? " de " + t.materia : ""}: ${t.titulo}`;
   const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Estudai//PT-BR", "CALSCALE:GREGORIAN",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Escolai//PT-BR", "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT", `UID:${t.id}@estudai`, `DTSTAMP:${agora}`,
     `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${dFim}`,
     `SUMMARY:${limpar(nome)}`, `DESCRIPTION:${limpar(t.detalhes)}`,
@@ -1204,7 +1204,7 @@ function desenharMapa(mapa, fotos = {}) {
 <text x="${M}" y="52" font-size="26" font-weight="800" fill="#5B3DF5">Mapa mental</text>
 ${ligacoes}${caixas}${centro}${macete}
 ${temFoto ? `<text x="${M}" y="${H - 26}" font-size="17" font-weight="600" fill="#9A96AE">Fotos: Wikipédia / Wikimedia Commons</text>` : ""}
-<text x="${W - M}" y="${H - 26}" text-anchor="end" font-size="20" font-weight="700" fill="#9A96AE">Feito com Estudaí</text>
+<text x="${W - M}" y="${H - 26}" text-anchor="end" font-size="20" font-weight="700" fill="#9A96AE">Feito com Escolaí</text>
 </svg>`;
   return { svg, colar };
 }
@@ -1310,7 +1310,7 @@ async function rodarMapa(m, c) {
    CONTA (código de recuperação), TURMA e AVISOS — tudo no Supabase
    ============================================================ */
 const SB_URL = "https://loctvfuyenyahhcfmmhm.supabase.co";
-const SB_CHAVE = "sb_publishable_xEGNKeEvBe2dpDWUhT5Hww_lG33NAQt"; // chave pública: só chama as funções do Estudaí
+const SB_CHAVE = "sb_publishable_xEGNKeEvBe2dpDWUhT5Hww_lG33NAQt"; // chave pública: só chama as funções do Escolaí
 const VAPID_PUBLICO = "BHMg5Lrve7yRBlzfV19nHoB2KEQFWRyjS0Oul33FY63j-38ZMO2BH8pggImf4sref-4lmQZI4TH2Wn3vLoN3-9I";
 var ONLINE_DE_VERDADE = location.protocol === "https:"; // var: pode ser lido antes desta linha rodar
 
@@ -1390,8 +1390,8 @@ function abrirRestaurar() {
 function linkTurma(codigo) { return `${location.origin}/?turma=${codigo}`; }
 function compartilharTurma() {
   const t = estado.turma; if (!t) return;
-  const texto = `Entre na turma ${t.nome} no Estudaí para receber as provas e trabalhos na agenda: ${linkTurma(t.codigo)} (código ${t.codigo})`;
-  if (navigator.share) navigator.share({ title: `Turma ${t.nome} no Estudaí`, text: texto }).catch(() => {});
+  const texto = `Entre na turma ${t.nome} no Escolaí para receber as provas e trabalhos na agenda: ${linkTurma(t.codigo)} (código ${t.codigo})`;
+  if (navigator.share) navigator.share({ title: `Turma ${t.nome} no Escolaí`, text: texto }).catch(() => {});
   else window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
 }
 
@@ -1618,7 +1618,7 @@ function confAvisos() { estado.avisos = { hora: 19, diario: false, ativo: false,
 async function ativarAvisos() {
   const av = confAvisos();
   if (!avisosSuportados()) {
-    if (ehIphone() && !appInstalado()) toast("No iPhone: toque em Compartilhar → \"Adicionar à Tela de Início\", abra o Estudaí por lá e ative os avisos.", 6500);
+    if (ehIphone() && !appInstalado()) toast("No iPhone: toque em Compartilhar → \"Adicionar à Tela de Início\", abra o Escolaí por lá e ative os avisos.", 6500);
     else toast("Este navegador não aceita avisos. Tente pelo Chrome ou instale o app na tela inicial.", 4500);
     return false;
   }
@@ -1664,7 +1664,7 @@ function perguntarAvisos() {
   abrirModal(`
     <div class="topo"><b>Quer que eu te avise?</b><button class="fechar" data-fechar>✕</button></div>
     <p>Eu mando <b>um aviso por dia, no máximo</b>, só quando tiver prova, trabalho ou dever chegando. Ex.: <i>"Prova de Matemática amanhã. Que tal fazer o simulado?"</i></p>
-    ${ehIphone() && !appInstalado() ? `<p class="pequeno">No iPhone, os avisos só funcionam com o app na tela inicial: toque em Compartilhar → "Adicionar à Tela de Início" e abra o Estudaí por lá.</p>` : ""}
+    ${ehIphone() && !appInstalado() ? `<p class="pequeno">No iPhone, os avisos só funcionam com o app na tela inicial: toque em Compartilhar → "Adicionar à Tela de Início" e abra o Escolaí por lá.</p>` : ""}
     <button class="botao primario" id="paSim">Sim, me avise</button>
     <button class="botao fantasma" data-fechar>Agora não</button>`);
   $("#paSim").onclick = async () => { fecharModal(); if (await ativarAvisos()) toast("Avisos ligados"); };
@@ -1741,7 +1741,7 @@ function abrirConta() {
   if ($("#avDiario")) $("#avDiario").onchange = async (e) => { av.diario = e.target.checked; salvar(); await atualizarAvisos(); };
   if ($("#avTeste")) $("#avTeste").onclick = async () => {
     const reg = await navigator.serviceWorker.ready;
-    reg.showNotification("Prova de Matemática amanhã", { body: "Assim chegam os avisos do Estudaí.", icon: "/icon-192.png", badge: "/icon-192.png" });
+    reg.showNotification("Prova de Matemática amanhã", { body: "Assim chegam os avisos do Escolaí.", icon: "/icon-192.png", badge: "/icon-192.png" });
   };
   if ($("#avDesligar")) $("#avDesligar").onclick = async () => { await desativarAvisos(); toast("Avisos desligados"); re(); };
   if ($("#tuEntrar")) $("#tuEntrar").onclick = () => abrirEntrarTurma();
@@ -1768,7 +1768,7 @@ function boasVindas() {
   if (estado.boasVindas || estado.tarefas.length || estado.materiais.length) return;
   abrirModal(`
     <div style="text-align:center;padding:6px 0 2px">
-      <div style="font-size:24px;font-weight:800;margin-top:4px">Oi! Eu sou o Estudaí</div>
+      <div style="font-size:24px;font-weight:800;margin-top:4px">Oi! Eu sou o Escolaí</div>
       <p>Tire uma foto da agenda ou do quadro e eu anoto suas provas e trabalhos com as datas. Leva 30 segundos.</p>
     </div>
     <button class="botao primario" id="bvFoto">Tirar foto da agenda</button>
@@ -1824,7 +1824,7 @@ function abrirFeedback(op = {}) {
   let nota = op.nota || null, area = op.area || "geral";
   abrirModal(`
     <div class="topo"><b>Sua opinião</b><button class="fechar" data-fechar>✕</button></div>
-    <p class="pequeno" style="margin-top:0">O Estudaí está em teste. O que você disser ajuda a deixar o app melhor!</p>
+    <p class="pequeno" style="margin-top:0">O Escolaí está em teste. O que você disser ajuda a deixar o app melhor!</p>
     ${op.contexto ? `<div class="pequeno"><b>Sobre:</b> ${esc(op.contexto)}</div>` : ""}
     <label class="campo">O que você está achando?</label>
     <div class="carinhas">${CARINHAS.map((c, i) => `<button data-nota="${i + 1}" class="${nota === i + 1 ? "ativo" : ""}" aria-label="Nota ${i + 1}">${c}</button>`).join("")}</div>
@@ -2342,7 +2342,7 @@ function renderMais() {
       ${item("mConq", "", "Conquistas", `${ganhas} de ${CONQUISTAS.length} conquistadas`)}
       ${item("mConta", "", "Conta, turma e avisos", "Código de recuperação, turma e notificações")}
     </div>
-    <p class="pequeno" style="text-align:center;margin-top:14px">EstudAÍ · versão ${VERSAO_APP}</p>`;
+    <p class="pequeno" style="text-align:center;margin-top:14px">Escolaí · versão ${VERSAO_APP}</p>`;
   $("#mFoco").onclick = () => abrirFoco();
   $("#mRevisao").onclick = abrirRevisao;
   $("#mRelampago").onclick = abrirRelampago;
@@ -3061,7 +3061,7 @@ function abrirRelampago() {
 function textoResumoFamilia() {
   const hoje = hojeISO(), ini = somaDias(-6);
   const dm = (iso) => { const d = new Date(iso + "T12:00:00"); return `${DIAS_SEM[d.getDay()].slice(0, 3)} ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`; };
-  const linhas = [`*Minha semana no EstudAÍ* (${dm(ini)} a ${dm(hoje)})`, ""];
+  const linhas = [`*Minha semana no Escolaí* (${dm(ini)} a ${dm(hoje)})`, ""];
   const prox = estado.tarefas.filter((t) => !t.feito && t.data && diasAte(t.data) >= 0 && diasAte(t.data) <= 14 && t.tipo !== "dever")
     .sort((a, b) => a.data.localeCompare(b.data)).slice(0, 6);
   linhas.push("*Próximas provas e trabalhos*");
@@ -3091,7 +3091,7 @@ function textoResumoFamilia() {
       if (abaixo.length) linhas.push(`• Preciso de atenção em: ${abaixo.join(", ")}`);
     }
   }
-  linhas.push("", "Enviado pelo app EstudAÍ ");
+  linhas.push("", "Enviado pelo app Escolaí ");
   return linhas.join("\n");
 }
 function abrirResumoFamilia() {
@@ -3161,7 +3161,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "32";
+const VERSAO_APP = "33";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -3534,7 +3534,7 @@ function DEMO_HORARIO() {
 function baixarSemanaCalendario(semana) {
   const limpar = (s) => String(s || "").replace(/[\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
   const agora = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-  const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Estudai//PT-BR", "CALSCALE:GREGORIAN"];
+  const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Escolai//PT-BR", "CALSCALE:GREGORIAN"];
   let n = 0;
   for (const d of semana) for (const b of d.blocos) {
     const dt = d.iso.replace(/-/g, "");
@@ -3658,7 +3658,7 @@ function escolherPerfil() {
     ["professor", "Sou professor", "Turmas, boletim e recados (precisa de PIN)"],
     ["direcao", "Sou da direção", "Todas as turmas e professores da escola (precisa de PIN)"]];
   abrirModal(`
-    <div class="topo"><b>Como você vai usar o Estudaí?</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="topo"><b>Como você vai usar o Escolaí?</b><button class="fechar" data-fechar>✕</button></div>
     <div class="lista">${op.map(([k, t, d]) => `<button class="card" data-perfil="${k}" style="text-align:left;width:100%;${k === atual ? "border-color:var(--roxo)" : ""}"><b>${t}</b>${k === atual ? ' <span class="pequeno">· agora</span>' : ""}<br><span class="pequeno">${d}</span></button>`).join("")}</div>`);
   document.querySelectorAll("[data-perfil]").forEach((b) => b.onclick = () => { fecharModal(); trocarPerfil(b.dataset.perfil); });
 }
@@ -3708,7 +3708,7 @@ function renderProf() {
     alvo.innerHTML = `
       <div class="hero">
         <div class="titulo">Modo professor</div>
-        <p>Para criar turmas e lançar notas, digite o PIN de professor que você recebeu da administração do Estudaí.</p>
+        <p>Para criar turmas e lançar notas, digite o PIN de professor que você recebeu da administração do Escolaí.</p>
         <button class="botao" id="pPin">Digitar meu PIN</button>
       </div>
       <button class="botao fantasma" id="pVoltarAluno" style="margin-top:10px">Usar como aluno</button>`;
@@ -3724,7 +3724,7 @@ function renderProf() {
         <p>Crie uma turma para cada sala. Os alunos entram com o código, escrevem o nome e passam a receber provas, notas e recados.</p>
         <button class="botao" id="pCriar">Criar minha primeira turma</button>
       </div>
-      <p class="pequeno" style="margin-top:14px">Já usa o Estudaí como professor em outro celular? Em Conta, use "recuperar meus dados" com o seu código.</p>`;
+      <p class="pequeno" style="margin-top:14px">Já usa o Escolaí como professor em outro celular? Em Conta, use "recuperar meus dados" com o seu código.</p>`;
     $("#pCriar").onclick = abrirCriarTurma;
     return;
   }
@@ -3753,7 +3753,7 @@ function temPin() { return !!(estado.prof && estado.prof.pin); }
 function pedirPin(depois) {
   abrirModal(`
     <div class="topo"><b>PIN do professor</b><button class="fechar" data-fechar>✕</button></div>
-    <p class="pequeno" style="margin-top:0">O modo professor é só para quem recebeu um PIN da administração do Estudaí. Com ele você cria turmas, lança notas e manda recados.</p>
+    <p class="pequeno" style="margin-top:0">O modo professor é só para quem recebeu um PIN da administração do Escolaí. Com ele você cria turmas, lança notas e manda recados.</p>
     <input type="text" id="pinCampo" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="font-size:22px;letter-spacing:3px;text-align:center">
     <div style="height:12px"></div>
     <button class="botao primario" id="pinIr">Entrar como professor</button>
@@ -3840,8 +3840,8 @@ async function abrirAdmin(lista) {
   document.querySelectorAll("[data-adenv]").forEach((b) => b.onclick = () => {
     const p = lista.find((x) => x.id === b.dataset.adenv);
     const texto = p.tipo === "direcao"
-      ? `Olá! O PIN da direção da escola ${p.escola || ""} no Estudaí é ${pinBonito(p.pin)}. Abra ${location.origin}, toque em "Sou professor, responsável ou direção", escolha "Sou da direção" e digite o PIN. Por lá vocês criam os PINs dos professores.`
-      : `Olá, ${p.professor.split(" ")[0]}! Seu PIN de professor no Estudaí é ${pinBonito(p.pin)}. Abra ${location.origin}, toque em "Sou professor" e digite o PIN.`;
+      ? `Olá! O PIN da direção da escola ${p.escola || ""} no Escolaí é ${pinBonito(p.pin)}. Abra ${location.origin}, toque em "Sou professor, responsável ou direção", escolha "Sou da direção" e digite o PIN. Por lá vocês criam os PINs dos professores.`
+      : `Olá, ${p.professor.split(" ")[0]}! Seu PIN de professor no Escolaí é ${pinBonito(p.pin)}. Abra ${location.origin}, toque em "Sou professor" e digite o PIN.`;
     if (navigator.share) navigator.share({ text: texto }).catch(() => {});
     else window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
   });
@@ -4262,7 +4262,7 @@ async function adicionarFilho(codigo, silencioso) {
 function pedirCodigoResp(depois) {
   abrirModal(`
     <div class="topo"><b>Acompanhar um aluno</b><button class="fechar" data-fechar>✕</button></div>
-    <p class="pequeno" style="margin-top:0">Peça para o aluno abrir o Estudaí, ir em <b>Conta</b> e tocar em <b>"Código para meu responsável"</b>. Ele pode mandar o link direto pelo WhatsApp.</p>
+    <p class="pequeno" style="margin-top:0">Peça para o aluno abrir o Escolaí, ir em <b>Conta</b> e tocar em <b>"Código para meu responsável"</b>. Ele pode mandar o link direto pelo WhatsApp.</p>
     <input type="text" id="rcCampo" maxlength="11" placeholder="XXXXX-XXXXX" autocapitalize="characters" autocomplete="off" style="font-size:22px;letter-spacing:3px;text-align:center">
     <div style="height:12px"></div>
     <button class="botao primario" id="rcIr">Acompanhar</button>`);
@@ -4339,7 +4339,7 @@ async function abrirCodigoResp() {
   try {
     const c = await rpc("estudai_aluno_codigo_resp", { p_codigo: t.codigo, p_aluno: contaCodigo() });
     const link = `${location.origin}/?resp=${c}`;
-    const texto = `Acompanhe minhas notas no Estudaí: abra ${link} ou toque em "Sou responsável" e digite o código ${codigoRespBonito(c)}.`;
+    const texto = `Acompanhe minhas notas no Escolaí: abra ${link} ou toque em "Sou responsável" e digite o código ${codigoRespBonito(c)}.`;
     abrirModal(`
       <div class="topo"><b>Código do responsável</b><button class="fechar" data-fechar>✕</button></div>
       <div style="font-size:28px;font-weight:800;letter-spacing:3px;color:var(--roxo);text-align:center;margin:8px 0">${esc(codigoRespBonito(c))}</div>
@@ -4359,7 +4359,7 @@ let cacheDir = null;
 function pedirPinDirecao(depois) {
   abrirModal(`
     <div class="topo"><b>PIN da direção</b><button class="fechar" data-fechar>✕</button></div>
-    <p class="pequeno" style="margin-top:0">Digite o PIN que a administração do Estudaí mandou para a sua escola.</p>
+    <p class="pequeno" style="margin-top:0">Digite o PIN que a administração do Escolaí mandou para a sua escola.</p>
     <input type="text" id="pdCampo" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="font-size:22px;letter-spacing:3px;text-align:center">
     <div style="height:12px"></div>
     <button class="botao primario" id="pdIr">Entrar como direção</button>`);
@@ -4459,7 +4459,7 @@ function renderDir() {
   });
   document.querySelectorAll("[data-denv]").forEach((b) => b.onclick = () => {
     const p = d.professores.find((x) => x.id === b.dataset.denv);
-    const texto = `Olá, ${p.professor.split(" ")[0]}! Seu PIN de professor no Estudaí é ${pinBonito(p.pin)}. Abra ${location.origin}, toque em "Sou professor" e digite o PIN.`;
+    const texto = `Olá, ${p.professor.split(" ")[0]}! Seu PIN de professor no Escolaí é ${pinBonito(p.pin)}. Abra ${location.origin}, toque em "Sou professor" e digite o PIN.`;
     if (navigator.share) navigator.share({ text: texto }).catch(() => {}); else window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
   });
   if ($("#dEnviar")) $("#dEnviar").onclick = async () => {

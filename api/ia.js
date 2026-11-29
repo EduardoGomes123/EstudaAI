@@ -1,4 +1,4 @@
-// Estudaí — função da IA (Vercel Serverless Function).
+// Escolaí — função da IA (Vercel Serverless Function).
 // Recebe fotos do app e devolve JSON com tarefas (modo "agenda")
 // ou material de estudo (modo "estudo"), usando a camada grátis do Gemini.
 //

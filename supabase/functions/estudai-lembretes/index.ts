@@ -1,4 +1,4 @@
-// Estudaí — envia os avisos no celular (roda de hora em hora, chamada pelo pg_cron do Supabase).
+// Escolaí — envia os avisos no celular (roda de hora em hora, chamada pelo pg_cron do Supabase).
 // Cada aluno recebe no máximo 1 aviso por dia, no horário que escolheu, e só quando há algo para fazer
 // (prova/trabalho amanhã ou em 3 dias, dever para amanhã) ou se ligou o "lembrete diário de estudo".
 import webpush from "npm:web-push@3.6.7";

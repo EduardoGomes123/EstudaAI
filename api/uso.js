@@ -1,4 +1,4 @@
-// Estudaí — registra o uso do app na tabela "estudai_uso" do Supabase.
+// Escolaí — registra o uso do app na tabela "estudai_uso" do Supabase.
 // Não recebe nome, e-mail, fotos nem textos: só um código anônimo do aparelho e qual função foi usada.
 
 const { inserir } = require("./_supabase");
