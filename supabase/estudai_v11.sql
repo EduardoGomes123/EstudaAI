@@ -1,0 +1,6 @@
+-- EstudAÍ v11 (já aplicado no Supabase como migração "estudai_v11_naps"):
+-- coordenações por NAP. PIN de direção sem NAP = direção geral (vê tudo, muda o NAP das turmas);
+-- PIN de direção com NAP = coordenação daquele NAP (vê só as turmas dele e manda recado só para elas).
+-- estudai_escolas.naps (lista de NAPs da escola); estudai_pins.nap; estudai_turmas.nap.
+-- Novas: estudai_turma_criar(p_nome, p_escola, p_pin, p_nap), estudai_dir_turma_nap, estudai_dir_dados(uuid, text).
+-- Colégio Marista São Luís: NAP 3.1, NAP 3.2, NAP 4 e NAP 5, com um PIN de coordenação para cada.

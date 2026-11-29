@@ -1462,16 +1462,21 @@ function abrirCriarTurma() {
     <p class="pequeno" style="margin-top:0">Você tira foto do quadro uma vez e toda a turma recebe as provas e trabalhos, as notas e os recados.</p>
     <label class="campo">Nome da turma</label>
     <input type="text" id="ctNome" maxlength="60" placeholder="Ex.: 8º ano A">
-    <label class="campo">Escola (opcional)</label>
-    <input type="text" id="ctEscola" maxlength="80" placeholder="Ex.: Escola Estadual ...">
+    ${estado.prof && (estado.prof.naps || []).length ? `<label class="campo">NAP</label>
+    <select id="ctNap"><option value="">Escolha o NAP</option>${estado.prof.naps.map((n) => `<option>${esc(n)}</option>`).join("")}</select>`
+    : estado.prof && estado.prof.escola ? "" : `<label class="campo">Escola (opcional)</label>
+    <input type="text" id="ctEscola" maxlength="80" placeholder="Ex.: Escola Estadual ...">`}
     <div style="height:12px"></div>
     <button class="botao primario" id="ctIr">Criar e pegar o código</button>`);
   $("#ctIr").onclick = async () => {
     const nome = $("#ctNome").value.trim();
     if (!nome) { toast("Dê um nome para a turma."); return; }
+    if ($("#ctNap") && !$("#ctNap").value) { toast("Escolha o NAP da turma."); return; }
     $("#ctIr").disabled = true;
     try {
-      const r = await rpc("estudai_turma_criar", { p_nome: nome, p_escola: $("#ctEscola").value.trim(), p_pin: estado.prof ? estado.prof.pin : "" });
+      const args = { p_nome: nome, p_escola: $("#ctEscola") ? $("#ctEscola").value.trim() : "", p_pin: estado.prof ? estado.prof.pin : "" };
+      if ($("#ctNap")) args.p_nap = $("#ctNap").value;
+      const r = await rpc("estudai_turma_criar", args);
       estado.turma = { codigo: r.codigo, nome: r.nome, segredo: r.segredo };
       if (ehProfessor()) { turmasProf().push({ ...estado.turma }); estado.turmaProfAtiva = r.codigo; }
       estado.boasVindas = true;
@@ -1659,7 +1664,7 @@ function abrirConta() {
     <div class="card">
       <b>Usando como ${nomePerfil(perfilAtual())}</b>
       <p class="pequeno" style="margin:4px 0 8px">${ehProfessor() ? (temPin() ? `${esc(estado.prof.nome)} · PIN ${esc(pinBonito(estado.prof.pin))}` : "Falta digitar o PIN de professor.")
-        : ehDirecao() && estado.dir ? `${esc(estado.dir.nome)} · ${esc(estado.dir.escola || "")}`
+        : ehDirecao() && estado.dir ? `${esc(estado.dir.nome)} · ${esc(estado.dir.escola || "")}${estado.dir.nap ? "" : " · direção geral"}`
         : ehResp() ? `Acompanhando ${filhos().map((f) => esc(f.aluno)).join(", ") || "ninguém ainda"}`
         : "Também dá para usar como responsável, professor ou direção."}</p>
       <button class="mini roxo" id="cfModo">Trocar</button>
@@ -3139,7 +3144,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "30";
+const VERSAO_APP = "31";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -3747,7 +3752,7 @@ function pedirPin(depois) {
       const r = await rpc("estudai_pin_validar", { p_pin: pin });
       if (!r || !r.ok) { toast("PIN não encontrado ou desativado. Confira as letras e números.", 3500); $("#pinIr").disabled = false; return; }
       if (r.tipo === "direcao") { toast("Este é um PIN da direção. Use \"Sou da direção\".", 3500); $("#pinIr").disabled = false; return; }
-      estado.prof = { pin, nome: r.professor, escola: r.escola || null };
+      estado.prof = { pin, nome: r.professor, escola: r.escola || null, naps: r.naps || [] };
       salvar(); fecharModal();
       toast(`Olá, ${String(r.professor).split(" ")[0]}. Modo professor liberado.`, 3000);
       if (depois) depois();
@@ -3760,7 +3765,9 @@ async function conferirPin() {
   try {
     const r = await rpc("estudai_pin_validar", { p_pin: estado.prof.pin });
     if (r && r.ok === false) { estado.prof = null; salvar(); toast("Seu PIN de professor foi desativado. Fale com a administração.", 4500); renderProf(); }
-    else if (r && r.ok && (r.professor !== estado.prof.nome || (r.escola || null) !== estado.prof.escola)) { estado.prof.nome = r.professor; estado.prof.escola = r.escola || null; salvar(); }
+    else if (r && r.ok && (r.professor !== estado.prof.nome || (r.escola || null) !== estado.prof.escola || JSON.stringify(r.naps || []) !== JSON.stringify(estado.prof.naps || []))) {
+      estado.prof.nome = r.professor; estado.prof.escola = r.escola || null; estado.prof.naps = r.naps || []; salvar();
+    }
   } catch (e) {}
 }
 
@@ -4297,6 +4304,7 @@ async function abrirCodigoResp() {
    DIREÇÃO: escola inteira (PIN de direção)
    ============================================================ */
 let abaDir = "turmas";
+let filtroNap = "";
 function plural(n, um, varios) { return `${n} ${n === 1 ? um : varios}`; }
 let cacheDir = null;
 function pedirPinDirecao(depois) {
@@ -4317,7 +4325,7 @@ function pedirPinDirecao(depois) {
       const r = await rpc("estudai_pin_validar", { p_pin: pin });
       if (!r || !r.ok) { toast("PIN não encontrado ou desativado.", 3500); $("#pdIr").disabled = false; return; }
       if (r.tipo !== "direcao") { toast("Este é um PIN de professor. Use \"Sou professor\".", 3500); $("#pdIr").disabled = false; return; }
-      estado.dir = { pin, nome: r.professor, escola: r.escola };
+      estado.dir = { pin, nome: r.professor, escola: r.escola, nap: r.nap || null };
       salvar(); fecharModal(); if (depois) depois();
     } catch (e) { toast(e.message, 3500); $("#pdIr").disabled = false; }
   };
@@ -4350,19 +4358,23 @@ function renderDir() {
     return;
   }
   const d = cacheDir;
-  const titulo = { turmas: "Turmas", professores: "Professores", recados: "Recados para a escola" }[abaDir];
+  const titulo = { turmas: "Turmas", professores: "Professores", recados: d && d.nap ? "Recados" : "Recados para a escola" }[abaDir];
   let corpo;
   if (!d) corpo = `<div class="vazio"><p>Carregando a escola…</p></div>`;
   else if (d.erro && !d.escola) corpo = `<div class="aviso">Não consegui abrir: ${esc(d.erro)}</div>`;
   else if (abaDir === "turmas") {
     const tot = d.turmas.reduce((a, t) => a + t.alunos, 0);
     const nProf = d.professores.filter((p) => p.ativo).length;
-    corpo = `<p class="pequeno" style="margin-top:6px">${plural(d.turmas.length, "turma", "turmas")} · ${plural(tot, "aluno", "alunos")} · ${plural(nProf, "professor", "professores")}</p>
-      ${d.turmas.length ? `<div class="lista">${d.turmas.map((t) => `
+    const naps = !d.nap && (d.naps || []).length ? d.naps : [];
+    if (filtroNap && !naps.includes(filtroNap) && filtroNap !== "-") filtroNap = "";
+    const lista = d.turmas.filter((t) => !filtroNap || (filtroNap === "-" ? !t.nap : t.nap === filtroNap));
+    corpo = `${naps.length ? `<div class="chips" style="margin-top:8px"><button data-fnap="" class="${filtroNap ? "" : "ativo"}">Todas</button>${naps.map((n) => `<button data-fnap="${esc(n)}" class="${filtroNap === n ? "ativo" : ""}">${esc(n)}</button>`).join("")}${d.turmas.some((t) => !t.nap) ? `<button data-fnap="-" class="${filtroNap === "-" ? "ativo" : ""}">Sem NAP</button>` : ""}</div>` : ""}
+      <p class="pequeno" style="margin-top:6px">${plural(lista.length, "turma", "turmas")} · ${plural(lista.reduce((a, t) => a + t.alunos, 0), "aluno", "alunos")}${d.nap ? "" : ` · ${plural(nProf, "professor", "professores")}`}</p>
+      ${lista.length ? `<div class="lista">${lista.map((t) => `
         <button class="card" data-dturma="${esc(t.codigo)}" style="text-align:left;width:100%">
           <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(t.nome)}</b><b style="${corNota(t.media)}">${t.media == null ? "–" : fmtNota(t.media)}</b></div>
-          <div class="pequeno">${esc(t.professor || "")} · ${t.alunos} ${t.alunos === 1 ? "aluno" : "alunos"}${t.abaixo ? ` · <span style="color:var(--vermelho);font-weight:700">${t.abaixo} abaixo de 6</span>` : ""}</div>
-        </button>`).join("")}</div>` : `<div class="vazio"><p>Nenhuma turma ainda. As turmas aparecem aqui quando os professores com PIN desta escola criam.</p></div>`}`;
+          <div class="pequeno">${naps.length && t.nap ? `<b>${esc(t.nap)}</b> · ` : ""}${esc(t.professor || "")} · ${t.alunos} ${t.alunos === 1 ? "aluno" : "alunos"}${t.abaixo ? ` · <span style="color:var(--vermelho);font-weight:700">${t.abaixo} abaixo de 6</span>` : ""}</div>
+        </button>`).join("")}</div>` : `<div class="vazio"><p>${d.nap ? `Nenhuma turma do ${esc(d.nap)} ainda. Ela aparece aqui quando o professor cria a turma escolhendo este NAP.` : "Nenhuma turma ainda. As turmas aparecem aqui quando os professores com PIN desta escola criam."}</p></div>`}`;
   } else if (abaDir === "professores") {
     corpo = `<div class="card" style="margin-top:10px">
         <label class="campo" style="margin-top:0">Nome do professor</label><input type="text" id="dNome" maxlength="80">
@@ -4377,12 +4389,13 @@ function renderDir() {
   } else {
     corpo = `<div class="card" style="margin-top:10px">
         <textarea id="dRecado" rows="3" maxlength="600" placeholder="Ex.: Sexta-feira não haverá aula por causa do conselho de classe."></textarea>
-        <button class="botao primario" id="dEnviar" style="margin-top:8px">Enviar para todas as turmas</button>
+        <button class="botao primario" id="dEnviar" style="margin-top:8px">${d.nap ? `Enviar para as turmas do ${esc(d.nap)}` : "Enviar para todas as turmas"}</button>
         <p class="pequeno" style="margin:8px 0 0">Aparece no topo da Agenda de todos os alunos e para os responsáveis.</p>
       </div>
       ${d.recados.length ? d.recados.map((r) => `<div class="recado"><div class="de"><span>${dataCurta(r.criado)} · ${plural(r.turmas, "turma", "turmas")}</span><button data-drem="${r.lote}" aria-label="Apagar recado">✕</button></div>${esc(r.texto)}</div>`).join("") : `<div class="vazio"><p>Nenhum recado enviado.</p></div>`}`;
   }
-  alvo.innerHTML = `<div class="hero"><div class="titulo">${esc(titulo)}</div>${d && d.escola ? `<p style="margin:2px 0 0">${esc(d.escola)}</p>` : ""}</div>${corpo}`;
+  alvo.innerHTML = `<div class="hero"><div class="titulo">${esc(titulo)}</div>${d && d.escola ? `<p style="margin:2px 0 0">${esc(d.escola)}${d.nap ? ` · Coordenação ${esc(d.nap)}` : ""}</p>` : ""}</div>${corpo}`;
+  document.querySelectorAll("[data-fnap]").forEach((b) => b.onclick = () => { filtroNap = b.dataset.fnap; renderDir(); });
   document.querySelectorAll("[data-dturma]").forEach((b) => b.onclick = () => abrirTurmaDirecao(b.dataset.dturma));
   if ($("#dCriar")) $("#dCriar").onclick = async () => {
     const nome = $("#dNome").value.trim(); if (!nome) { toast("Escreva o nome do professor."); return; }
@@ -4421,7 +4434,9 @@ async function abrirTurmaDirecao(codigo, materia) {
   const col = `grid-template-columns:minmax(0,1fr) repeat(${per},42px) 44px`;
   abrirModal(`
     <div class="topo"><b>${esc(d.nome)}</b><button class="fechar" data-fechar>✕</button></div>
-    <p class="pequeno" style="margin-top:0">${esc(d.professor || "")} · ${d.alunos.length} alunos · código ${esc(d.codigo)}</p>
+    <p class="pequeno" style="margin-top:0">${esc(d.professor || "")} · ${plural(d.alunos.length, "aluno", "alunos")} · código ${esc(d.codigo)}</p>
+    ${estado.dir && !estado.dir.nap && cacheDir && (cacheDir.naps || []).length ? `<label class="campo" style="margin-top:0">NAP da turma</label>
+      <select id="dtNap"><option value="">Sem NAP</option>${cacheDir.naps.map((n) => `<option ${d.nap === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><div style="height:10px"></div>` : ""}
     ${mats.length ? `<div class="chips">${mats.map((x) => `<button data-dmat="${esc(x)}" class="${x === m ? "ativo" : ""}">${esc(x)}</button>`).join("")}</div>
     <div class="card" style="margin-top:10px;padding:10px 12px">
       <div style="display:grid;${col};gap:6px;font-size:12px;font-weight:700;color:var(--suave);padding-bottom:4px"><span>Aluno</span>${Array.from({ length: per }, (_, i) => `<span style="text-align:center">${NOMES_PER[d.nome_periodo] || "B"}${i + 1}</span>`).join("")}<span style="text-align:center">Méd</span></div>
@@ -4434,6 +4449,10 @@ async function abrirTurmaDirecao(codigo, materia) {
           <b style="text-align:center;${corNota(med)}">${med == null ? "–" : fmtNota(med)}</b></div>`; }).join("")}
     </div>` : `<div class="vazio"><p>O professor ainda não lançou notas nesta turma.</p></div>`}`);
   document.querySelectorAll("[data-dmat]").forEach((b) => b.onclick = () => abrirTurmaDirecao(codigo, b.dataset.dmat));
+  if ($("#dtNap")) $("#dtNap").onchange = async (e) => {
+    try { cacheDir = { ...(await rpc("estudai_dir_turma_nap", { p_pin: estado.dir.pin, p_codigo: codigo, p_nap: e.target.value })), em: Date.now() }; toast(e.target.value ? `Turma no ${e.target.value}` : "Turma sem NAP"); }
+    catch (err) { toast(err.message, 3500); }
+  };
 }
 
 /* ============================================================
