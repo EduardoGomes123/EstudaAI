@@ -1440,13 +1440,97 @@ async function sincronizarTurma(avisar = true) {
     if (!$("#telaAgenda").classList.contains("oculto")) renderAgenda();
     if (!$("#telaEstudar").classList.contains("oculto")) renderMateriais();
   }
-  if (!estado.turma.segredo) rpc("estudai_turma_presenca", { p_codigo: estado.turma.codigo, p_aluno: contaCodigo() }).catch(() => {});
+  registrarNaTurma();
   if (avisar && (novas || mats.novos)) {
     const partes = [novas ? `${novas} ${novas === 1 ? "atividade nova" : "atividades novas"}` : "", mats.novos ? `${mats.novos} ${mats.novos === 1 ? "material" : "materiais"} para estudar` : ""].filter(Boolean);
     toast(`${partes.join(" e ")} da turma ${t.nome}`, 3500);
   }
   return novas + mats.novos;
 }
+
+// avisa a turma que este aluno (ou o representante) está nela, com o nome dele
+function registrarNaTurma() {
+  const t = estado.turma;
+  if (!t || !ONLINE_DE_VERDADE || !navigator.onLine) return Promise.resolve();
+  return rpc("estudai_turma_eu", { p_codigo: t.codigo, p_aluno: contaCodigo(), p_nome: estado.meuNome || "", p_segredo: t.segredo || null }).catch(() => {});
+}
+
+async function abrirColegas() {
+  const t = estado.turma;
+  if (!t) { abrirTurma(); return; }
+  abrirModal(`<div class="topo"><b>Colegas da turma</b><button class="fechar" data-fechar>✕</button></div><p class="pequeno" style="margin-top:0">Carregando...</p>`);
+  if (!ONLINE_DE_VERDADE) { $("#camadaModal .pequeno").textContent = "Disponível quando o app estiver publicado."; return; }
+  let r;
+  try { await registrarNaTurma(); r = await rpc("estudai_turma_colegas", { p_codigo: t.codigo, p_aluno: contaCodigo(), p_segredo: t.segredo || null }); }
+  catch (e) { abrirModal(`<div class="topo"><b>Colegas da turma</b><button class="fechar" data-fechar>✕</button></div><p>Não consegui carregar a lista agora. Confira a internet e tente de novo.</p><button class="botao secundario" id="cgDeNovo">Tentar de novo</button>`); $("#cgDeNovo").onclick = abrirColegas; return; }
+  const lista = r.colegas || [], semNome = r.sem_nome || 0, hoje = hojeISO();
+  const quando = (d) => !d ? "" : d === hoje ? "usou hoje" : `último acesso ${d.slice(8, 10)}/${d.slice(5, 7)}`;
+  const total = lista.length + semNome;
+  abrirModal(`
+    <div class="topo"><b>Colegas da turma</b><button class="fechar" data-fechar>✕</button></div>
+    <div class="pequeno">${esc(t.nome)} · ${total} ${total === 1 ? "pessoa" : "pessoas"} na turma</div>
+    ${!estado.meuNome ? `<div class="card" style="margin-top:10px"><b>Seus colegas ainda não veem seu nome.</b><p class="pequeno" style="margin:4px 0 8px">Coloque seu nome para aparecer na lista.</p><button class="mini roxo" id="cgNome">Colocar meu nome</button></div>` : ""}
+    <div class="lista" style="margin-top:10px">
+      ${lista.map((c) => `<div class="card" style="display:flex;align-items:center;gap:12px">
+        <span style="width:40px;height:40px;flex:none;border-radius:50%;background:${c.rep ? "var(--roxo)" : "var(--roxo-claro)"};color:${c.rep ? "#fff" : "var(--roxo)"};display:grid;place-items:center;font-weight:800">${esc(iniciais(c.nome))}</span>
+        <span style="flex:1;min-width:0"><b>${esc(c.nome)}</b>${c.eu ? ` <span class="pequeno">(você)</span>` : ""}<br><span class="pequeno">${c.rep ? "Representante · " : ""}${quando(c.acesso)}</span></span>
+      </div>`).join("")}
+    </div>
+    ${semNome ? `<p class="pequeno" style="margin-top:10px">${semNome === 1 ? "Mais 1 colega entrou" : `Mais ${semNome} colegas entraram`} sem colocar o nome.</p>` : ""}
+    ${!lista.length && !semNome ? `<p>Ninguém entrou ainda.</p>` : ""}
+    <div style="height:10px"></div>
+    <button class="botao secundario" id="cgConvidar">Convidar colegas</button>`);
+  $("#cgConvidar").onclick = compartilharTurma;
+  if ($("#cgNome")) $("#cgNome").onclick = () => abrirMeuNome(abrirColegas);
+}
+// representantes: até 5 por turma; um representante gera o código e o colega usa para virar representante
+const MSG_REP = { "codigo de representante invalido": "Código de representante errado ou já trocado. Peça um novo.", "a turma ja tem 5 representantes": "A turma já tem 5 representantes, que é o máximo." };
+async function abrirAddRep() {
+  const t = estado.turma;
+  if (!t || !t.segredo) return;
+  if (!ONLINE_DE_VERDADE) { toast("Disponível quando o app estiver publicado.", 3000); return; }
+  let r;
+  try { await registrarNaTurma(); r = await rpc("estudai_turma_rep_codigo", { p_codigo: t.codigo, p_segredo: t.segredo }); }
+  catch (e) { toast("Não consegui gerar o código agora.", 3500); return; }
+  const cheio = r.reps >= r.max;
+  const texto = `Você vai ser representante da turma ${t.nome} no Estudaí. Entre na turma (código ${t.codigo}), abra Mais > Minha turma > "Tenho código de representante" e digite: ${r.codigo}`;
+  abrirModal(`
+    <div class="topo"><b>Adicionar representante</b><button class="fechar" data-fechar>✕</button></div>
+    <p style="margin-top:0">A turma tem <b>${r.reps} de ${r.max}</b> representantes.</p>
+    ${cheio ? `<p>A turma já está no máximo. Não dá para adicionar outro.</p>` : `
+    <p class="pequeno">Passe este código só para o colega que vai ser representante. Ele entra na turma, abre <b>Minha turma</b> e toca em <b>"Tenho código de representante"</b>.</p>
+    <div style="font-size:30px;font-weight:800;letter-spacing:5px;text-align:center;margin:10px 0;color:var(--roxo)">${esc(r.codigo)}</div>
+    <button class="botao primario" id="arMandar">Mandar para o colega</button>
+    <p class="pequeno">Cada código novo cancela o anterior.</p>`}`);
+  if ($("#arMandar")) $("#arMandar").onclick = () => {
+    if (navigator.share) navigator.share({ title: "Representante da turma", text: texto }).catch(() => {});
+    else window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
+  };
+}
+function abrirVirarRep() {
+  const t = estado.turma;
+  if (!t) return;
+  abrirModal(`
+    <div class="topo"><b>Virar representante</b><button class="fechar" data-fechar>✕</button></div>
+    <p class="pequeno" style="margin-top:0">Peça o código a um representante da turma ${esc(t.nome)}. Com ele, você também publica provas, trabalhos, informes, dicas, matérias e o localizador.</p>
+    <input type="text" id="vrCodigo" maxlength="10" placeholder="Código de representante" autocapitalize="characters" autocomplete="off" style="font-size:22px;letter-spacing:3px;text-align:center">
+    <div style="height:12px"></div>
+    <button class="botao primario" id="vrIr">Virar representante</button>`);
+  $("#vrIr").onclick = async () => {
+    const codigo = $("#vrCodigo").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (codigo.length < 6) { toast("Digite o código que o representante passou."); return; }
+    if (!ONLINE_DE_VERDADE) { toast("Disponível quando o app estiver publicado.", 3000); return; }
+    $("#vrIr").disabled = true;
+    try {
+      const r = await rpc("estudai_turma_virar_rep", { p_codigo: t.codigo, p_aluno: contaCodigo(), p_rep_codigo: codigo });
+      estado.turma = { ...estado.turma, segredo: r.segredo }; salvar();
+      await registrarNaTurma();
+      toast("Agora você é representante da turma", 3500); abrirTurma();
+    } catch (e) { toast(MSG_REP[e.message] || "Não consegui agora. Confira a internet e tente de novo.", 4000); $("#vrIr").disabled = false; }
+  };
+}
+
+function iniciais(n) { return String(n || "?").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(""); }
 
 function abrirEntrarTurma(codigoInicial = "") {
   abrirModal(`
@@ -1497,7 +1581,7 @@ function abrirCriarTurma() {
         <p>Passe este código para a turma <b>${esc(r.nome)}</b>:</p>
         <div style="font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;margin:10px 0;color:var(--roxo)">${esc(r.codigo)}</div>
         <button class="botao primario" id="ctShare">Mandar no grupo da turma</button>
-        <p class="pequeno">Agora, quando você fotografar o quadro e salvar, vai aparecer a opção <b>"Enviar também para a turma"</b>. Os materiais de estudo também têm o botão <b>"Enviar para a turma"</b>, e em Conta você vê os resultados dos simulados (sem identificar ninguém). Só este celular pode publicar (o acesso vai junto no seu código de recuperação).</p>`);
+        <p class="pequeno">Agora, quando você fotografar o quadro e salvar, vai aparecer a opção <b>"Enviar também para a turma"</b>. Os materiais de estudo também têm o botão <b>"Enviar para a turma"</b>, e em Conta você vê os resultados dos simulados (sem identificar ninguém). Só representantes publicam. A turma pode ter até 5: em Minha turma, toque em "Adicionar representante" e passe o código para o colega (o acesso vai junto no seu código de recuperação).</p>`);
       $("#ctShare").onclick = compartilharTurma;
     } catch (e) { toast(e.message, 3500); $("#ctIr").disabled = false; }
   };
@@ -2319,6 +2403,7 @@ function renderMais() {
       ${item("mFamilia", "", "Resumo da semana", "Mande para a família pelo WhatsApp")}
       ${item("mFoco", "", "Modo foco", `25 min estudando + 5 de pausa${c.focos ? ` · ${c.focos} ${c.focos === 1 ? "sessão feita" : "sessões feitas"}` : ""}`)}
       ${item("mTurma", "", "Minha turma", estado.turma ? `${estado.turma.nome}: informes, dicas, matérias e localizador` : "Entre com o código ou crie a turma (representante)")}
+      ${estado.turma ? item("mColegas", "", "Colegas da turma", "Quem está na turma com você") : ""}
       ${item("mNotas", "", "Minhas notas", "Média por matéria e quanto você precisa tirar")}
       ${item("mRedacao", "", "Corrigir redação", "Nota estilo ENEM ou da escola, com dicas")}
       ${item("mMochila", "", "Mochila de amanhã", "O que levar, pelo seu horário e pela agenda")}
@@ -2332,6 +2417,7 @@ function renderMais() {
   $("#mFamilia").onclick = abrirResumoFamilia;
   $("#mNotas").onclick = abrirNotas;
   $("#mTurma").onclick = () => abrirTurma();
+  if ($("#mColegas")) $("#mColegas").onclick = abrirColegas;
   $("#mRedacao").onclick = abrirRedacao;
   $("#mMochila").onclick = abrirMochila;
   $("#mConq").onclick = abrirConquistas;
@@ -3144,7 +3230,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "36";
+const VERSAO_APP = "37";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -3604,6 +3690,7 @@ function abrirMeuNome(depois) {
     const nome = $("#mnNome").value.replace(/\s+/g, " ").trim();
     if (nome.length < 2) { toast("Escreva seu nome."); return; }
     estado.meuNome = nome; salvar(); fecharModal(); toast("Nome salvo");
+    registrarNaTurma();
     if (depois) depois();
   };
 }
@@ -3956,9 +4043,12 @@ function abrirTurma(tipoAberto) {
   abrirModal(`
     <div class="topo"><b>${esc(t.nome)}</b><button class="fechar" data-fechar>✕</button></div>
     <div class="pequeno">Código <b>${esc(t.codigo)}</b>${estado.muralMembros ? ` · ${estado.muralMembros} ${estado.muralMembros === 1 ? "colega" : "colegas"} na turma` : ""}${rep ? " · você é o representante" : ""}</div>
-    <div class="acoes" style="margin-top:8px"><button class="mini roxo" id="mtConvidar">Convidar colegas</button>${rep ? `<button class="mini" id="mtFoto">Marcar prova ou trabalho</button>` : ""}<button class="mini" id="mtAtual">Atualizar</button></div>
+    <div class="acoes" style="margin-top:8px"><button class="mini roxo" id="mtColegas">Ver colegas</button><button class="mini" id="mtConvidar">Convidar colegas</button>${rep ? `<button class="mini" id="mtAddRep">Adicionar representante</button>` : `<button class="mini" id="mtVirarRep">Tenho código de representante</button>`}${rep ? `<button class="mini" id="mtFoto">Marcar prova ou trabalho</button>` : ""}<button class="mini" id="mtAtual">Atualizar</button></div>
     ${["informe", "dica", "materia", "local"].map(secao).join("")}`);
   $("#mtConvidar").onclick = compartilharTurma;
+  $("#mtColegas").onclick = abrirColegas;
+  if ($("#mtAddRep")) $("#mtAddRep").onclick = abrirAddRep;
+  if ($("#mtVirarRep")) $("#mtVirarRep").onclick = abrirVirarRep;
   $("#mtAtual").onclick = async () => { await atualizarMural(false); await sincronizarTurma(false); abrirTurma(); };
   if ($("#mtFoto")) $("#mtFoto").onclick = () => { fecharModal(); $("#arquivoAgenda").click(); };
   document.querySelectorAll("[data-madd]").forEach((b) => b.onclick = () => editarMural(b.dataset.madd));

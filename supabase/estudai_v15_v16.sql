@@ -1,0 +1,10 @@
+-- v15 (29/11/2026): colegas da turma
+--   estudai_turma_alunos.rep; estudai_turma_eu(codigo, aluno, nome, segredo) registra o aluno com o nome;
+--   estudai_turma_colegas(codigo, aluno, segredo) lista nomes só para quem está na turma.
+-- v16 (29/11/2026): até 5 representantes por turma
+--   tabela estudai_turma_reps(turma_id, aluno_hash, segredo_hash); estudai_turmas.rep_codigo_hash;
+--   estudai_seg_ok(turma, hash, segredo): vale o segredo da turma ou o segredo próprio de cada representante
+--   (usado por dono/painel/publicar/remover/colegas/eu);
+--   estudai_turma_rep_codigo(codigo, segredo): gera código de 8 caracteres (o novo cancela o anterior);
+--   estudai_turma_virar_rep(codigo, aluno, codigo_rep): no máximo 5; devolve um segredo próprio para o novo representante.
+-- O código completo está nas migrações estudai_v15_colegas, estudai_v16_reps e estudai_v16b_reps_acesso do Supabase.
