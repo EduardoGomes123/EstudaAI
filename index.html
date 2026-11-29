@@ -1399,7 +1399,14 @@ async function sincronizarTurma(avisar = true) {
   if (!estado.turma || !ONLINE_DE_VERDADE || !navigator.onLine) return 0;
   let t;
   try { t = await rpc("estudai_turma_ver", { p_codigo: estado.turma.codigo }); } catch (e) { return 0; }
-  if (!t) return 0;
+  if (!t) {
+    if (!estado.turma.segredo && perfilAtual() === "aluno") {
+      const nome = estado.turma.nome; estado.turma = null; estado.recados = []; salvar();
+      if (avisar) toast(`A turma ${nome} foi apagada pela escola.`, 4000);
+      if (!$("#telaAgenda").classList.contains("oculto")) renderAgenda();
+    }
+    return 0;
+  }
   estado.turma.nome = t.nome;
   const ignoradas = new Set(estado.turmaIgnoradas || []);
   const jaTem = new Set(estado.tarefas.map((x) => x.origem).filter(Boolean));
@@ -1455,8 +1462,18 @@ function abrirEntrarTurma(codigoInicial = "") {
   };
 }
 
-function abrirCriarTurma() {
+async function atualizarNapsProf() {
+  if (!temPin() || !ONLINE_DE_VERDADE) return;
+  try {
+    const r = await rpc("estudai_pin_validar", { p_pin: estado.prof.pin });
+    if (r && r.ok) { estado.prof.naps = r.naps || []; estado.prof.escola = r.escola || null; estado.prof.nome = r.professor; salvarLocal(); }
+  } catch (e) {}
+}
+async function abrirCriarTurma() {
   if (!temPin()) { pedirPin(() => { if (!ehProfessor()) trocarPerfil("professor"); else abrirCriarTurma(); }); return; }
+  const parar = carregando("Abrindo…");
+  await atualizarNapsProf();
+  parar();
   abrirModal(`
     <div class="topo"><b>Criar turma</b><button class="fechar" data-fechar>✕</button></div>
     <p class="pequeno" style="margin-top:0">Você tira foto do quadro uma vez e toda a turma recebe as provas e trabalhos, as notas e os recados.</p>
@@ -3144,7 +3161,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "31";
+const VERSAO_APP = "32";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -3840,6 +3857,8 @@ function profTurmaHtml(t, d) {
         <div style="font-size:28px;font-weight:800;letter-spacing:4px;color:var(--roxo)">${esc(t.codigo)}</div>
         <button class="mini roxo" id="pConvidar">Convidar</button>
       </div>
+      ${estado.prof && (estado.prof.naps || []).length ? `<label class="campo">NAP da turma</label>
+      <select id="pNap"><option value="">Escolha o NAP</option>${estado.prof.naps.map((n) => `<option ${d.nap === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : ""}
     </div>
 
     <h3>Alunos · ${d.alunos.length}</h3>
@@ -3861,7 +3880,24 @@ function profTurmaHtml(t, d) {
     <button class="botao secundario" id="pMaterial">Criar material a partir do caderno ou livro</button>
     ${meus.length ? `<div class="lista" style="margin-top:10px">${meus.map((m) => `
       <button class="card" data-pmat="${m.id}" style="text-align:left;width:100%"><b>${esc(m.titulo)}</b><br><span class="pequeno">${m.origem ? "Enviado para a turma" : "Toque para abrir e enviar para a turma"}</span></button>`).join("")}</div>` : ""}
-    <button class="botao fantasma" id="pResultados" style="margin-top:6px">Ver resultados dos simulados</button>`;
+    <button class="botao fantasma" id="pResultados" style="margin-top:6px">Ver resultados dos simulados</button>
+    <button class="botao fantasma" id="pApagar" style="margin-top:18px;color:var(--vermelho)">Apagar esta turma</button>`;
+}
+// Pede para digitar APAGAR antes de apagar a turma (não tem volta)
+function confirmarApagarTurma(nome, apagar) {
+  abrirModal(`
+    <div class="topo"><b>Apagar a turma ${esc(nome)}?</b><button class="fechar" data-fechar>✕</button></div>
+    <p style="margin-top:0">Somem para sempre: a lista de alunos, o boletim, os recados, as provas e trabalhos enviados e os materiais da turma. Os responsáveis perdem o acesso. Não dá para desfazer.</p>
+    <label class="campo">Para confirmar, digite APAGAR</label>
+    <input type="text" id="apConf" autocomplete="off" autocapitalize="characters">
+    <div style="height:12px"></div>
+    <button class="botao" id="apIr" style="background:var(--vermelho);color:#fff">Apagar a turma</button>`);
+  $("#apConf").focus();
+  $("#apIr").onclick = async () => {
+    if ($("#apConf").value.trim().toUpperCase() !== "APAGAR") { toast("Digite APAGAR para confirmar."); return; }
+    $("#apIr").disabled = true;
+    try { await apagar(); } catch (e) { toast(e.message, 3500); $("#apIr").disabled = false; }
+  };
 }
 
 function ligarProfTurma(t, d) {
@@ -3879,6 +3915,19 @@ function ligarProfTurma(t, d) {
   $("#pMaterial").onclick = () => novoEstudo(null);
   document.querySelectorAll("[data-pmat]").forEach((b) => b.onclick = () => abrirMaterial(b.dataset.pmat));
   $("#pResultados").onclick = abrirPainelTurma;
+  if ($("#pNap")) $("#pNap").onchange = async (e) => {
+    try { await rpc("estudai_prof_turma_nap", { p_codigo: t.codigo, p_segredo: t.segredo, p_pin: estado.prof.pin, p_nap: e.target.value }); d.nap = e.target.value || null; toast(e.target.value ? `Turma no ${e.target.value}` : "Turma sem NAP"); }
+    catch (err) { toast(err.message, 3500); renderProf(); }
+  };
+  $("#pApagar").onclick = () => confirmarApagarTurma(t.nome, async () => {
+    await rpc("estudai_prof_turma_apagar", { p_codigo: t.codigo, p_segredo: t.segredo });
+    estado.turmasProf = turmasProf().filter((x) => x.codigo !== t.codigo);
+    delete cacheProf[t.codigo];
+    estado.turmaProfAtiva = turmasProf()[0] ? turmasProf()[0].codigo : null;
+    estado.turma = turmaProfAtiva();
+    salvar(); fecharModal(); renderProf(); carregarProf();
+    toast(`Turma ${t.nome} apagada`);
+  });
 }
 
 /* ---------- aba Notas: o boletim da turma ---------- */
@@ -4334,7 +4383,7 @@ function irDir(aba) {
   abaDir = aba;
   mostrarSoTela("#telaDir");
   for (const [a, b] of [["turmas", "#navDTurmas"], ["professores", "#navDProfs"], ["recados", "#navDRecados"]]) $(b).classList.toggle("ativo", a === aba);
-  renderDir(); carregarDir();
+  renderDir(); carregarDir(true); // sempre busca de novo: turmas novas aparecem na hora
 }
 $("#navDTurmas").onclick = () => irDir("turmas");
 $("#navDProfs").onclick = () => irDir("professores");
@@ -4447,8 +4496,13 @@ async function abrirTurmaDirecao(codigo, materia) {
           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">${esc(a.nome)}</span>
           ${v.map((x) => `<span style="text-align:center;${corNota(x)}">${x == null ? "–" : fmtNota(x)}</span>`).join("")}
           <b style="text-align:center;${corNota(med)}">${med == null ? "–" : fmtNota(med)}</b></div>`; }).join("")}
-    </div>` : `<div class="vazio"><p>O professor ainda não lançou notas nesta turma.</p></div>`}`);
+    </div>` : `<div class="vazio"><p>O professor ainda não lançou notas nesta turma.</p></div>`}
+    <button class="botao fantasma" id="dtApagar" style="margin-top:14px;color:var(--vermelho)">Apagar esta turma</button>`);
   document.querySelectorAll("[data-dmat]").forEach((b) => b.onclick = () => abrirTurmaDirecao(codigo, b.dataset.dmat));
+  $("#dtApagar").onclick = () => confirmarApagarTurma(d.nome, async () => {
+    cacheDir = { ...(await rpc("estudai_dir_turma_apagar", { p_pin: estado.dir.pin, p_codigo: codigo })), em: Date.now() };
+    fecharModal(); renderDir(); toast(`Turma ${d.nome} apagada`);
+  });
   if ($("#dtNap")) $("#dtNap").onchange = async (e) => {
     try { cacheDir = { ...(await rpc("estudai_dir_turma_nap", { p_pin: estado.dir.pin, p_codigo: codigo, p_nap: e.target.value })), em: Date.now() }; toast(e.target.value ? `Turma no ${e.target.value}` : "Turma sem NAP"); }
     catch (err) { toast(err.message, 3500); }

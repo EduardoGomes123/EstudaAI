@@ -1,0 +1,6 @@
+-- EstudAÍ v12 (já aplicado no Supabase: "estudai_v12_apagar_turma" e "estudai_v12b_prof_turma_nap"):
+-- estudai_prof_turma_apagar(codigo, segredo): professor apaga a própria turma.
+-- estudai_dir_turma_apagar(pin, codigo): direção geral apaga qualquer turma da escola; coordenação, só as do seu NAP.
+-- Tudo da turma some junto (alunos, boletim, recados, provas e trabalhos, materiais, códigos de responsável).
+-- estudai_prof_turma_nap(codigo, segredo, pin, nap): professor escolhe o NAP da turma; turma antiga sem PIN
+-- passa a ficar ligada ao PIN e à escola dele. estudai_prof_ver passa a devolver o NAP.
