@@ -149,7 +149,7 @@
   .curtiu .bt{display:flex;gap:6px}
   .curtiu button{border:1px solid var(--borda);background:#fff;border-radius:10px;font-size:14px;font-weight:700;padding:6px 12px}
   /* ===== versão computador: tela larga com mouse ===== */
-  @media (min-width: 900px) and (hover: hover) and (pointer: fine), (min-width: 1100px) {
+  @media (min-width: 900px) {
     body{background:var(--fundo)}
     nav{left:0;top:0;bottom:0;right:auto;width:232px;border-top:0;border-right:1px solid var(--borda);padding:150px 14px 20px;background:#fff;backdrop-filter:none}
     nav .in{flex-direction:column;gap:4px;max-width:none}
@@ -3144,7 +3144,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "35";
+const VERSAO_APP = "36";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
