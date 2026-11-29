@@ -1,6 +1,6 @@
 // Escolaí — guarda a "casca" do app para abrir rápido e funcionar sem internet
 // (a IA continua precisando de internet).
-const CACHE = "estudai-v33";
+const CACHE = "estudai-v34";
 const ARQUIVOS = ["/", "/index.html", "/manifest.json", "/icon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {

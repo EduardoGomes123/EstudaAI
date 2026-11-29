@@ -1350,6 +1350,36 @@ function agendarBackup() {
   clearTimeout(timerBackup);
   timerBackup = setTimeout(() => fazerBackup().catch(() => {}), 4000);
 }
+// Sair: guarda tudo na nuvem com o código de recuperação e limpa este aparelho
+function abrirSairConta() {
+  const online = ONLINE_DE_VERDADE;
+  abrirModal(`
+    <div class="topo"><b>Sair da conta</b><button class="fechar" data-fechar>✕</button></div>
+    ${online ? `<p style="margin-top:0">Para entrar de novo, aqui ou em outro aparelho, você vai precisar deste código:</p>
+      <div style="font-size:24px;font-weight:800;letter-spacing:3px;text-align:center;color:var(--roxo);margin:6px 0 10px">${esc(contaCodigo())}</div>
+      <p class="pequeno">Anote ou tire print. Depois é só tocar em "Já uso em outro celular" e digitar o código. ${estado.prof || estado.dir ? "Os PINs de professor e de direção também voltam com ele." : ""}</p>`
+    : `<p style="margin-top:0">Este aparelho está sem backup. Ao sair, tudo o que está salvo aqui é apagado e não volta.</p>`}
+    <button class="botao" id="saIr" style="background:var(--vermelho);color:#fff;margin-top:6px">${online ? "Fazer backup e sair" : "Apagar e sair"}</button>`);
+  $("#saIr").onclick = async () => {
+    $("#saIr").disabled = true;
+    if (online) {
+      try { await fazerBackup(); }
+      catch (e) {
+        if (!confirm(`Não consegui fazer o backup agora (${e.message}). Sair mesmo assim? O que não estava no último backup se perde.`)) { $("#saIr").disabled = false; return; }
+      }
+    }
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+        if (sub) await sub.unsubscribe();
+      }
+    } catch (e) {}
+    try { localStorage.removeItem(CHAVE); } catch (e) {}
+    location.replace("/");
+  };
+}
+
 async function fazerBackup() {
   if (!ONLINE_DE_VERDADE || !navigator.onLine) throw new Error("Sem conexão com a internet.");
   clearTimeout(timerBackup);
@@ -1733,9 +1763,11 @@ function abrirConta() {
         : `<p class="pequeno">Disponível quando o app estiver publicado.</p>`}
       <button class="link" id="cdRestaurar" style="margin-top:6px">Já uso em outro celular → recuperar meus dados</button>
     </div>
-    <p class="pequeno" style="text-align:center">Não guardamos e-mail nem fotos. Só o que você salva no app, ligado ao seu código. Seu nome fica só na sua turma, e só o professor vê as notas de todos.</p>`);
+    <p class="pequeno" style="text-align:center">Não guardamos e-mail nem fotos. Só o que você salva no app, ligado ao seu código. Seu nome fica só na sua turma, e só o professor vê as notas de todos.</p>
+    <button class="botao fantasma" id="cfSair" style="color:var(--vermelho)">Sair da conta neste aparelho</button>`);
 
   const re = () => abrirConta();
+  $("#cfSair").onclick = abrirSairConta;
   if ($("#avLigar")) $("#avLigar").onclick = async () => { if (await ativarAvisos()) re(); };
   if ($("#avHora")) $("#avHora").onchange = async (e) => { av.hora = +e.target.value; salvar(); await atualizarAvisos(); toast(`Avisos às ${av.hora}h`); };
   if ($("#avDiario")) $("#avDiario").onchange = async (e) => { av.diario = e.target.checked; salvar(); await atualizarAvisos(); };
@@ -3161,7 +3193,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "33";
+const VERSAO_APP = "34";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
