@@ -205,6 +205,13 @@
   .ic-item svg{width:22px;height:22px}
   .material .icone[class*="cor-"]{background:var(--cc);color:var(--c)}
   .logo span{background:var(--degrade);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .mfotos{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+  .mfotos img,.mfotos .vaga{width:110px;height:110px;flex:none;border-radius:12px;object-fit:cover;background:var(--cinza);border:1px solid var(--borda)}
+  .mfotos button{padding:0;border:0;background:none;position:relative}
+  .mfotos .tira{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px;display:grid;place-items:center}
+  .verfoto{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+  .verfoto img{max-width:100%;max-height:100%;border-radius:10px}
+  .verfoto button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
   .temas{display:flex;gap:8px;margin-top:8px}
   .temas button{flex:1;border:2px solid var(--borda);border-radius:14px;padding:10px 6px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card)}
   .temas button.ativo{border-color:var(--roxo);color:var(--roxo)}
@@ -3300,7 +3307,7 @@ function abrirConquistas() {
    CRONOGRAMA — o aluno informa os horários e o app monta a semana
    ============================================================ */
 const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const VERSAO_APP = "38";
+const VERSAO_APP = "39";
 const CHAVE_DIA = { seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 const BASE_MATERIAS = ["Matemática", "Português", "Ciências", "História", "Geografia", "Inglês"];
 const toMin = (h) => { const [a, b] = String(h || "0:0").split(":").map(Number); return (a || 0) * 60 + (b || 0); };
@@ -4082,7 +4089,7 @@ function htmlInformesAgenda() {
   if (!estado.turma) return "";
   const lidos = new Set(estado.muralLidos || []);
   return (estado.mural || []).filter((x) => x.tipo === "informe" && !lidos.has(x.id) && Date.now() - new Date(x.criado).getTime() < 14 * 86400000).slice(0, 2)
-    .map((x) => `<div class="recado"><div class="de"><span>Informe da turma · ${dataCurta(x.criado)}</span><button data-lido="${x.id}" aria-label="Dispensar">✕</button></div><b>${esc(x.titulo)}</b>${x.texto ? `<div>${esc(x.texto)}</div>` : ""}</div>`).join("");
+    .map((x) => `<div class="recado"><div class="de"><span>Informe da turma · ${dataCurta(x.criado)}</span><button data-lido="${x.id}" aria-label="Dispensar">✕</button></div><b>${esc(x.titulo)}</b>${x.texto ? `<div>${esc(x.texto)}</div>` : ""}${x.fotos ? `<button class="mini roxo" data-vermural style="margin-top:8px">Ver ${x.fotos === 1 ? "a foto" : `as ${x.fotos} fotos`}</button>` : ""}</div>`).join("");
 }
 function abrirTurma(tipoAberto) {
   const t = estado.turma;
@@ -4104,6 +4111,7 @@ function abrirTurma(tipoAberto) {
       ${itens.length ? itens.map((x) => `<div class="card" style="margin-top:8px">
         <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.titulo)}</b>${rep ? `<button class="mini" data-mrem="${x.id}" aria-label="Apagar">✕</button>` : ""}</div>
         ${x.texto ? `<div style="white-space:pre-wrap;margin-top:4px">${esc(x.texto)}</div>` : ""}
+        ${x.fotos ? `<div class="mfotos" data-mfotos="${x.id}">${Array.from({ length: x.fotos }, () => `<span class="vaga"></span>`).join("")}</div>` : ""}
         ${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" class="mini roxo" style="display:inline-block;margin-top:8px;text-decoration:none">${tipo === "local" ? "Abrir no mapa" : "Abrir link"}</a>` : ""}
         ${tipo === "informe" || tipo === "dica" ? `<div class="pequeno" style="margin-top:4px">${dataCurta(x.criado)}</div>` : ""}
       </div>`).join("") : `<p class="pequeno">${rep ? "Nada publicado ainda." : "O representante ainda não publicou nada aqui."}</p>`}
@@ -4122,6 +4130,7 @@ function abrirTurma(tipoAberto) {
   $("#mtAtual").onclick = async () => { await atualizarMural(false); await sincronizarTurma(false); abrirTurma(); };
   if ($("#mtFoto")) $("#mtFoto").onclick = () => { fecharModal(); $("#arquivoAgenda").click(); };
   document.querySelectorAll("[data-madd]").forEach((b) => b.onclick = () => editarMural(b.dataset.madd));
+  document.querySelectorAll("[data-mfotos]").forEach(carregarFotosMural);
   document.querySelectorAll("[data-mrem]").forEach((b) => b.onclick = async () => {
     if (!confirm("Apagar este item do mural da turma?")) return;
     try { estado.mural = await rpc("estudai_mural_remover", { p_codigo: t.codigo, p_segredo: t.segredo, p_id: b.dataset.mrem }); salvarLocal(); abrirTurma(); } catch (e) { toast(e.message, 3500); }
@@ -4131,6 +4140,21 @@ function abrirTurma(tipoAberto) {
     for (const x of mural.filter((y) => y.tipo === "materia")) { const nome = x.titulo.trim(); if (nome && !n.materias[nome]) { n.materias[nome] = []; novas++; } }
     salvar(); toast(novas ? `${novas} ${novas === 1 ? "matéria nova" : "matérias novas"} em Minhas notas` : "Todas já estavam em Minhas notas");
   };
+}
+// fotos do mural: só baixam quando a turma é aberta, e ficam na memória enquanto o app está aberto
+const FOTOS_MURAL = {};
+async function carregarFotosMural(caixa) {
+  const id = caixa.dataset.mfotos, t = estado.turma;
+  try {
+    if (!FOTOS_MURAL[id]) FOTOS_MURAL[id] = await rpc("estudai_mural_fotos_ver", { p_codigo: t.codigo, p_id: id });
+    caixa.innerHTML = FOTOS_MURAL[id].map((d, i) => `<button data-ampliar="${i}" aria-label="Ver foto ${i + 1}"><img src="data:image/jpeg;base64,${d}" alt="Foto ${i + 1}"></button>`).join("");
+    caixa.querySelectorAll("[data-ampliar]").forEach((b) => b.onclick = () => ampliarFoto(`data:image/jpeg;base64,${FOTOS_MURAL[id][+b.dataset.ampliar]}`));
+  } catch (e) { caixa.innerHTML = `<span class="pequeno">Não consegui carregar as fotos.</span>`; }
+}
+function ampliarFoto(src) {
+  const el = document.createElement("div"); el.className = "verfoto";
+  el.innerHTML = `<img src="${src}" alt="Foto"><button aria-label="Fechar">✕</button>`;
+  el.onclick = () => el.remove(); document.body.appendChild(el);
 }
 function editarMural(tipo) {
   const t = estado.turma; if (!t || !t.segredo) return;
@@ -4145,22 +4169,40 @@ function editarMural(tipo) {
     <label class="campo" style="margin-top:0">${rotulos[0]}</label><input type="text" id="muTitulo" maxlength="100" placeholder="${rotulos[1]}">
     <label class="campo">${rotulos[2]}</label><textarea id="muTexto" rows="3" maxlength="1500" placeholder="${rotulos[3]}"></textarea>
     ${tipo === "local" || tipo === "dica" ? `<label class="campo">${tipo === "local" ? "Link do mapa (opcional)" : "Link (opcional)"}</label><input type="url" id="muLink" maxlength="500" placeholder="https://">` : ""}
+    <label class="campo">Fotos (opcional, até 3)</label>
+    <div class="mfotos" id="muFotos"></div>
+    <button class="mini roxo" id="muAddFoto" style="margin-top:8px">+ Foto</button>
+    <input type="file" id="muArquivo" accept="image/*" multiple hidden>
     <div style="height:12px"></div>
     <button class="botao primario" id="muIr">Publicar para a turma</button>`);
   $("#muTitulo").focus();
+  const fotos = [];
+  const mostrarFotos = () => {
+    $("#muFotos").innerHTML = fotos.map((f, i) => `<button data-tirar="${i}" aria-label="Tirar foto ${i + 1}"><img src="${f.preview}" alt=""><span class="tira">✕</span></button>`).join("");
+    $("#muFotos").querySelectorAll("[data-tirar]").forEach((b) => b.onclick = () => { fotos.splice(+b.dataset.tirar, 1); mostrarFotos(); });
+    $("#muAddFoto").style.display = fotos.length >= 3 ? "none" : "";
+  };
+  $("#muAddFoto").onclick = () => $("#muArquivo").click();
+  $("#muArquivo").onchange = async (ev) => {
+    const arqs = [...ev.target.files].slice(0, 3 - fotos.length); ev.target.value = "";
+    if (ev.target.files && arqs.length < ev.target.files.length) toast("No máximo 3 fotos por publicação.");
+    for (const a of arqs) { try { fotos.push(await reduzirFoto(a, 1100, 0.7)); } catch (e) { toast(e.message, 3000); } }
+    mostrarFotos();
+  };
   $("#muIr").onclick = async () => {
     const titulo = $("#muTitulo").value.trim(); if (!titulo) { toast(`Escreva ${tipo === "materia" ? "a matéria" : tipo === "local" ? "o lugar" : "o título"}.`); return; }
     const link = $("#muLink") ? $("#muLink").value.trim() : "";
     if (link && !/^https:\/\//i.test(link)) { toast("O link precisa começar com https://", 3000); return; }
     $("#muIr").disabled = true;
     try {
-      estado.mural = await rpc("estudai_mural_salvar", { p_codigo: t.codigo, p_segredo: t.segredo, p_tipo: tipo, p_titulo: titulo, p_texto: $("#muTexto").value.trim(), p_link: link });
+      estado.mural = await rpc("estudai_mural_salvar", { p_codigo: t.codigo, p_segredo: t.segredo, p_tipo: tipo, p_titulo: titulo, p_texto: $("#muTexto").value.trim(), p_link: link, p_fotos: fotos.map((f) => f.data) });
       salvarLocal(); toast("Publicado"); abrirTurma();
     } catch (e) { toast(e.message, 3500); $("#muIr").disabled = false; }
   };
 }
 
 $("#resumoDia").addEventListener("click", (ev) => {
+  if (ev.target.closest("[data-vermural]")) { abrirTurma(); return; }
   const b = ev.target.closest("[data-lido]"); if (!b) return;
   estado.muralLidos = [...(estado.muralLidos || []), b.dataset.lido].slice(-200);
   salvar(); renderAgenda();

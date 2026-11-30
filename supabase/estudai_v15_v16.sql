@@ -8,3 +8,7 @@
 --   estudai_turma_rep_codigo(codigo, segredo): gera código de 8 caracteres (o novo cancela o anterior);
 --   estudai_turma_virar_rep(codigo, aluno, codigo_rep): no máximo 5; devolve um segredo próprio para o novo representante.
 -- O código completo está nas migrações estudai_v15_colegas, estudai_v16_reps e estudai_v16b_reps_acesso do Supabase.
+-- v17 (30/11/2026): fotos no mural da turma
+--   tabela estudai_mural_fotos(item_id, ordem, dados base64 jpeg); até 3 por publicação, ~450 KB cada no máximo;
+--   estudai_mural_salvar(..., p_fotos jsonb); estudai_mural_lista devolve 'fotos' (quantidade);
+--   estudai_mural_fotos_ver(codigo, id) devolve as fotos só quando a turma é aberta.
