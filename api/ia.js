@@ -26,6 +26,16 @@ const MODELOS_RESERVA = ["gemini-flash-latest", "gemini-flash-lite-latest"];
 const MAX_FOTOS = 6;
 const MAX_BYTES_TOTAL = 4_000_000; // limite do corpo das funções Vercel é 4,5 MB
 
+// Série/ano escolhido pelo aluno: ajusta o nível do material
+function textoSerie(serie) {
+  const s = String(serie || "").trim().slice(0, 40);
+  return s ? `\nSérie/ano do aluno: ${s}. Ajuste a linguagem, a profundidade e a dificuldade das perguntas para essa série. Não cobre conteúdo de séries mais avançadas.` : "";
+}
+
+// As fotos são só a fonte do conteúdo: nenhuma pergunta pode depender delas
+const REGRA_SEM_FOTO = `- As perguntas, flashcards e questões NÃO podem falar das fotos enviadas nem depender delas. Proibido: "na foto", "na imagem", "na figura", "no desenho", "no caderno", "na página", "no texto acima", "de acordo com o esquema", "o que mostra a ilustração". Cada pergunta precisa fazer sentido sozinha, para quem nunca viu as fotos, cobrando o CONTEÚDO do assunto.
+- Também não pergunte sobre coisas que só aparecem na foto (cor da caneta, letra, desenho, nome do aluno, número da página).`;
+
 const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 
 function promptAgenda(hoje) {
@@ -67,9 +77,9 @@ Responda SOMENTE com JSON neste formato:
 {"dias":{"seg":{"inicio":"07:00","fim":"12:20","materias":["Matemática","Português"]}},"aviso":""}`;
 }
 
-function promptDuvida({ pergunta, simples }) {
+function promptDuvida({ pergunta, simples, serie }) {
   return `Você é um professor particular paciente de um estudante brasileiro do ensino fundamental ou médio (11 a 17 anos).
-O aluno travou num exercício${pergunta ? " e escreveu" : ""}.${pergunta ? `\nO que o aluno escreveu: """${pergunta}"""` : ""}
+O aluno travou num exercício${pergunta ? " e escreveu" : ""}.${pergunta ? `\nO que o aluno escreveu: """${pergunta}"""` : ""}${textoSerie(serie)}
 ${simples ? "IMPORTANTE: o aluno já viu uma explicação e NÃO entendeu. Explique de um jeito AINDA MAIS SIMPLES, com passos menores, palavras do dia a dia e um exemplo concreto (dinheiro, comida, jogo, futebol).\n" : ""}
 Objetivo: fazer o aluno APRENDER a resolver, não só entregar a resposta. Guie passo a passo.
 
@@ -86,6 +96,7 @@ Regras:
 - Se for redação, interpretação de texto ou pergunta aberta, adapte: os passos mostram como pensar e montar a resposta.
 - Se a imagem não tiver exercício escolar, estiver ilegível ou pedir algo impróprio, deixe "passos" vazio e explique em "aviso".
 - Nunca invente dados que não estão no exercício.
+- Os 3 exercícios "parecidas" NÃO podem citar a foto, figura ou imagem: escreva cada um completo, com todos os dados no próprio enunciado.
 
 Responda SOMENTE com JSON neste formato:
 {"materia":"","enunciado":"","passos":[{"pergunta":"","dica":"","explicacao":""}],"resposta":"","conceito":"","parecidas":[{"pergunta":"","opcoes":["","","",""],"correta":0,"explicacao":""}],"aviso":""}`;
@@ -182,9 +193,9 @@ Responda SOMENTE com JSON neste formato:
 {"tema":"","nota_total":0,"escala":"${enem ? "enem" : "escola"}","competencias":[{"n":1,"nome":"","nota":0,"comentario":"","como_melhorar":""}],"pontos_fortes":["",""],"erros":[{"trecho":"","correcao":""}],"reescrita":{"antes":"","depois":""},"aviso":""}`;
 }
 
-function promptEstudo({ materia, assunto }) {
+function promptEstudo({ materia, assunto, serie }) {
   return `Você é um professor particular paciente que ajuda um estudante brasileiro do ensino fundamental ou médio a estudar para a prova.
-As fotos são páginas do caderno ou do livro dele.${materia ? `\nMatéria: ${materia}.` : ""}${assunto ? `\nA prova/atividade é: ${assunto}.` : ""}
+As fotos são páginas do caderno ou do livro dele.${materia ? `\nMatéria: ${materia}.` : ""}${assunto ? `\nA prova/atividade é: ${assunto}.` : ""}${textoSerie(serie)}
 
 Crie um material de estudo em português do Brasil, com linguagem simples e direta, baseado no conteúdo das fotos. Você pode completar com explicações básicas CORRETAS do mesmo assunto, mas não fuja do tema.
 
@@ -204,13 +215,14 @@ Responda SOMENTE com JSON neste formato:
   - "dado": um número, data, porcentagem ou fórmula importante do conteúdo, com um rótulo curto. Se o ramo não tiver, use null. Não invente números.
   - "macete": uma frase curta e esperta (rima, sigla ou associação) para lembrar o assunto.
 - No quiz, sempre 4 opções, só uma certa, com "correta" sendo o índice (0 a 3). Varie a posição da resposta certa.
+${REGRA_SEM_FOTO}
 - Se as fotos estiverem ilegíveis ou não forem de conteúdo escolar, responda {"erro":"explicação curta"}.`;
 }
 
 // Prova corrigida: o que o aluno errou, por quê, no que focar e questões novas nos pontos fracos
-function promptProva({ materia }) {
+function promptProva({ materia, serie }) {
   return `Você é um professor experiente do ensino fundamental e médio no Brasil. O aluno mandou fotos de uma PROVA JÁ CORRIGIDA${materia ? ` de ${materia}` : ""}.
-Leia as questões, as respostas do aluno e as marcas de correção (certo, errado, meio certo, nota escrita pelo professor).
+Leia as questões, as respostas do aluno e as marcas de correção (certo, errado, meio certo, nota escrita pelo professor).${textoSerie(serie)}
 Responda SOMENTE com JSON válido neste formato:
 {
   "titulo": "Prova de <matéria>: <assunto principal>",
@@ -229,15 +241,18 @@ Regras:
 - "focos": de 2 a 4, do assunto que mais pesou na nota para o que menos pesou. Baseie cada um num erro real da prova.
 - "quiz": de 8 a 10 questões NOVAS, parecidas com as que ele errou (mesmo assunto e nível), nunca cópia das questões da prova. Sempre 4 opções, só uma certa, "correta" é o índice de 0 a 3, e varie a posição da certa.
 - "flashcards": de 6 a 10, só dos assuntos em que ele errou.
-- Fale com o aluno usando "você". Não invente questões que não estão na foto.`;
+- Fale com o aluno usando "você". Não invente questões que não estão na foto.
+${REGRA_SEM_FOTO.replace(/perguntas, flashcards e questões/, 'questões do "quiz" e os "flashcards"')}`;
 }
-function promptProvaMais({ materia, focos, erros }) {
+function promptProvaMais({ materia, focos, erros, serie }) {
   return `Você é um professor do ensino fundamental e médio no Brasil. Um aluno fez uma prova${materia ? ` de ${materia}` : ""} e errou nestes assuntos:
 ${focos.map((f) => `- ${f}`).join("\n")}
 ${erros.length ? `Erros que ele cometeu:\n${erros.map((e) => `- ${e}`).join("\n")}` : ""}
+${textoSerie(serie).trim()}
 Crie 8 questões NOVAS de múltipla escolha para ele treinar exatamente esses pontos, do mais fácil para o mais difícil.
 Responda SOMENTE com JSON válido: {"quiz": [{"pergunta": "", "opcoes": ["", "", "", ""], "correta": 0, "explicacao": "por que essa é a certa, em 1 ou 2 frases"}]}
-Sempre 4 opções, só uma certa, "correta" é o índice de 0 a 3, e varie a posição da certa.`;
+Sempre 4 opções, só uma certa, "correta" é o índice de 0 a 3, e varie a posição da certa.
+Cada questão traz todos os dados no próprio enunciado: não fale de foto, figura, imagem ou da prova original.`;
 }
 
 function promptMapa({ titulo, texto }) {
@@ -429,7 +444,7 @@ module.exports = async (req, res) => {
     }
     if (soma > MAX_BYTES_TOTAL) return resposta(413, { erro: "As fotos ficaram grandes demais. Tente com menos páginas." });
     return responderComIA(chave, [
-      { text: promptProva({ materia: String(materia || "").slice(0, 60) }) },
+      { text: promptProva({ materia: String(materia || "").slice(0, 60), serie: dados.serie }) },
       ...lista.map((f) => ({ inline_data: { mime_type: f.mime, data: f.data } })),
     ], modo);
   }
@@ -438,7 +453,7 @@ module.exports = async (req, res) => {
     const focos = (Array.isArray(dados.focos) ? dados.focos : []).map((x) => String(x || "").slice(0, 200)).filter(Boolean).slice(0, 6);
     const erros = (Array.isArray(dados.erros) ? dados.erros : []).map((x) => String(x || "").slice(0, 300)).filter(Boolean).slice(0, 10);
     if (!focos.length) return resposta(400, { erro: "Faltam os assuntos para treinar." });
-    return responderComIA(chave, [{ text: promptProvaMais({ materia: String(materia || "").slice(0, 60), focos, erros }) }], modo);
+    return responderComIA(chave, [{ text: promptProvaMais({ materia: String(materia || "").slice(0, 60), focos, erros, serie: dados.serie }) }], modo);
   }
 
   if (modo === "duvida") {
@@ -452,7 +467,7 @@ module.exports = async (req, res) => {
     }
     if (soma > MAX_BYTES_TOTAL) return resposta(413, { erro: "A foto ficou grande demais." });
     return responderComIA(chave, [
-      { text: promptDuvida({ pergunta, simples: Boolean(dados.simples) }) },
+      { text: promptDuvida({ pergunta, simples: Boolean(dados.simples), serie: dados.serie }) },
       ...lista.map((f) => ({ inline_data: { mime_type: f.mime, data: f.data } })),
     ], modo);
   }
@@ -474,7 +489,7 @@ module.exports = async (req, res) => {
     ? promptAgenda(dataHoje)
     : modo === "horario"
     ? promptHorario()
-    : promptEstudo({ materia: String(materia || "").slice(0, 60), assunto: String(assunto || "").slice(0, 200) });
+    : promptEstudo({ materia: String(materia || "").slice(0, 60), assunto: String(assunto || "").slice(0, 200), serie: dados.serie });
 
   const partes = [
     { text: texto },

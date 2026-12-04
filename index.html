@@ -880,6 +880,7 @@ function novoEstudo(tarefa) {
         <option value="">Só quero estudar</option>
         ${provas.map((t) => `<option value="${t.id}" ${tarefa && tarefa.id === t.id ? "selected" : ""}>${esc(TIPOS[t.tipo])}: ${esc(t.titulo)}${t.data ? " (" + textoQuando(t.data) + ")" : ""}</option>`).join("")}
       </select>
+      ${campoSerie()}
       <label class="campo">Fotos das páginas (${fotosEstudo.length}/6)</label>
       <div class="fotos">
         ${fotosEstudo.map((f, i) => `<div class="f"><img src="${f.preview}" alt="Página ${i + 1}"><button class="x" data-rm="${i}">✕</button></div>`).join("")}
@@ -893,7 +894,7 @@ function novoEstudo(tarefa) {
     if (gal) gal.onclick = () => { tarefa = tarefaSel(); $("#arquivoEstudo").click(); };
     $("#eGerar").onclick = gerar;
   };
-  const tarefaSel = () => estado.tarefas.find((t) => t.id === $("#eTarefa").value) || null;
+  const tarefaSel = () => { lerSerie(); return estado.tarefas.find((t) => t.id === $("#eTarefa").value) || null; };
   const adicionar = async (ev) => {
     const arqs = [...ev.target.files].slice(0, 6 - fotosEstudo.length); ev.target.value = "";
     for (const a of arqs) { try { fotosEstudo.push(await reduzirFoto(a)); } catch (e) { toast(e.message); } }
@@ -904,16 +905,18 @@ function novoEstudo(tarefa) {
 
   async function gerar() {
     const t = tarefaSel();
+    const serie = lerSerie();
     const parar = carregando("Lendo seu caderno e montando o material…");
     try {
       const r = await chamarIA({
         modo: "estudo",
         fotos: fotosEstudo.map((f) => ({ mime: f.mime, data: f.data })),
-        materia: t ? t.materia : "", assunto: t ? `${t.titulo} ${t.detalhes || ""}` : "",
+        materia: t ? t.materia : "", assunto: t ? `${t.titulo} ${t.detalhes || ""}` : "", serie,
       });
       parar();
       if (r.erro) { toast(r.erro, 4500); return; }
-      const m = validarMaterial(r);
+      const m = semPerguntaDeFoto(validarMaterial(r));
+      if (m && serie) m.serie = serie;
       if (!m) { toast("Não consegui montar o material com essas fotos. Tente fotos mais nítidas.", 4500); return; }
       fecharModal(); salvarMaterial(m, t);
     } catch (e) {
@@ -954,7 +957,7 @@ function abrirMaterial(id, aba = "resumo") {
   const t = estado.tarefas.find((x) => x.id === m.tarefaId);
   abrirModal(`
     <div class="topo"><b style="flex:1;margin-right:10px">${esc(m.titulo)}</b><button class="fechar" data-fechar>✕</button></div>
-    <div class="pequeno">${esc([m.materia, t && t.data ? `${TIPOS[t.tipo]} ${textoQuando(t.data).toLowerCase()}` : ""].filter(Boolean).join(" · "))}</div>
+    <div class="pequeno">${esc([m.materia, m.serie, t && t.data ? `${TIPOS[t.tipo]} ${textoQuando(t.data).toLowerCase()}` : ""].filter(Boolean).join(" · "))}</div>
     ${pendenciasRevisao(m) ? `<div class="aviso" style="display:flex;align-items:center;gap:8px;justify-content:space-between">
       <span>${m.erros && m.erros.length ? `${m.erros.length} ${m.erros.length === 1 ? "cartão" : "cartões"}` : ""}${m.erros && m.erros.length && m.quizErros && m.quizErros.length ? " e " : ""}${m.quizErros && m.quizErros.length ? `${m.quizErros.length} ${m.quizErros.length === 1 ? "questão" : "questões"}` : ""} para revisar</span>
       <button class="mini roxo" id="mRevisar">Revisar agora</button></div>` : ""}
@@ -2026,7 +2029,35 @@ const OLIMPIADAS = [
 ];
 const AREAS_ENEM = [["matematica", "Matemática"], ["linguagens", "Linguagens (Português, Literatura, Inglês/Espanhol)"], ["natureza", "Ciências da Natureza (Física, Química, Biologia)"], ["humanas", "Ciências Humanas (História, Geografia, Filosofia, Sociologia)"]];
 const ANOS_ENEM = Array.from({ length: 15 }, (_, i) => 2023 - i);
-const SERIES = ["6º ano", "7º ano", "8º ano", "9º ano", "1ª série do médio", "2ª série do médio", "3ª série do médio"];
+const SERIES = ["1º ano", "2º ano", "3º ano", "4º ano", "5º ano", "6º ano", "7º ano", "8º ano", "9º ano", "1ª série do médio", "2ª série do médio", "3ª série do médio"];
+// Série/ano usado nos materiais: fica guardado para já vir marcado da próxima vez
+function serieAtual() {
+  if (SERIES.includes(estado.serie)) return estado.serie;
+  const b = String((estado.notas && estado.notas.serie) || "").toLowerCase();
+  const n = (b.match(/(\d)/) || [])[1];
+  if (n && /(m[eé]dio|em\b|s[eé]rie)/.test(b) && +n <= 3) return SERIES[8 + +n];
+  if (n && /ano/.test(b)) return SERIES[+n - 1] || "";
+  return "";
+}
+function campoSerie(padrao = "") {
+  const atual = serieAtual() || padrao;
+  return `<label class="campo">Série / ano</label>
+    <select id="selSerie"><option value="">Escolha a série</option>${SERIES.map((x) => `<option ${x === atual ? "selected" : ""}>${x}</option>`).join("")}</select>`;
+}
+document.addEventListener("change", (ev) => { if (ev.target && ev.target.id === "selSerie") lerSerie(); });
+function lerSerie() {
+  const el = $("#selSerie"); if (!el) return estado.serie || "";
+  if (el.value !== (estado.serie || "")) { estado.serie = el.value; salvar(); }
+  return el.value;
+}
+// Rede de segurança: tira perguntas e cards que dependem da foto enviada
+const REF_FOTO = /\b(n[ao]s?|d[ao]s?|nest[ae]s?|dest[ae]s?|ness[ae]s?|dess[ae]s?|pela|pelo|veja a|observe a|observe o|conforme a|conforme o|de acordo com a|de acordo com o)\s+(foto|fotos|imagem|imagens|figura|figuras|ilustra[çc][ãa]o|desenho|caderno|p[áa]gina|esquema acima|texto acima)\b/i;
+function semPerguntaDeFoto(m) {
+  if (!m) return m;
+  const quiz = m.quiz.filter((q) => !REF_FOTO.test(q.pergunta));
+  const flashcards = m.flashcards.filter((c) => !REF_FOTO.test(c.frente) && !REF_FOTO.test(c.verso));
+  return { ...m, quiz: quiz.length ? quiz : m.quiz, flashcards: flashcards.length ? flashcards : m.flashcards };
+}
 
 function abrirBanco(tipo) {
   const enem = tipo === "enem";
@@ -2046,7 +2077,7 @@ function abrirBanco(tipo) {
          <select id="bAno"><option value="">Vários anos (sorteio)</option>${ANOS_ENEM.map((a) => `<option>${a}</option>`).join("")}</select>`
       : `<p class="pequeno" style="margin-top:0">A IA cria questões novas, parecidas com as da olimpíada, com gabarito e explicação. Não são questões oficiais.</p>
          <label class="campo">Qual olimpíada?</label><select id="bProva">${OLIMPIADAS.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select>
-         <label class="campo">Sua série</label><select id="bSerie">${SERIES.map((x) => `<option ${x === "8º ano" ? "selected" : ""}>${x}</option>`).join("")}</select>`}
+         ${campoSerie("8º ano")}`}
     <label class="campo">Assunto (opcional)</label>
     <input type="text" id="bAssunto" maxlength="120" placeholder="${enem ? "Ex.: porcentagem, ecologia, Era Vargas" : "Ex.: geometria, contagem, Sistema Solar"}">
     <label class="campo">Quantas questões?</label>
@@ -2085,7 +2116,7 @@ function abrirBanco(tipo) {
         : { modo: "banco", prova, area, serie: "3ª série do médio", ...comum };
     } else {
       area = OLIMPIADAS.find((o) => o[0] === prova)[2];
-      corpo = { modo: "banco", prova, area, serie: $("#bSerie").value, assunto, quantidade };
+      corpo = { modo: "banco", prova, area, serie: lerSerie(), assunto, quantidade };
     }
     const parar = carregando(enem && fonteEnem === "reais" ? "Buscando questões do ENEM…" : `Criando questões estilo ${nomeProva}…`);
     try {
@@ -2098,6 +2129,7 @@ function abrirBanco(tipo) {
       else m.titulo = `${nomeProva}: ${assunto || m.titulo}`.slice(0, 80);
       m.materia = m.materia || area;
       m.banco = prova;
+      if (!enem && corpo.serie) m.serie = corpo.serie;
       fecharModal(); salvarMaterial(m, null, "quiz");
       if (r.aviso) toast(r.aviso, 4500);
     } catch (e) {
@@ -2234,11 +2266,12 @@ function abrirDuvida() {
       ${fotoDuvida
         ? `<div class="fotos"><div class="f"><img src="${fotoDuvida.preview}" alt="Exercício"><button class="x" id="dRm">✕</button></div></div>`
         : `<div class="linha"><button class="botao secundario" id="dCamera">Tirar foto</button><button class="botao secundario" id="dGaleria">Galeria</button></div>`}
+      ${campoSerie()}
       <label class="campo">Ou escreva sua dúvida (opcional)</label>
       <textarea id="dTexto" maxlength="1500" placeholder="Ex.: não entendi como achar o x em 3x + 5 = 20">${esc(texto)}</textarea>
       <div style="height:12px"></div>
       <button class="botao primario" id="dIr">Me ajuda a resolver</button>`);
-    const txt = () => $("#dTexto").value;
+    const txt = () => { lerSerie(); return $("#dTexto").value; };
     if ($("#dCamera")) $("#dCamera").onclick = () => { const t = txt(); $("#arquivoDuvida").setAttribute("capture", "environment"); $("#arquivoDuvida").onchange = (ev) => pegar(ev, t); $("#arquivoDuvida").click(); };
     if ($("#dGaleria")) $("#dGaleria").onclick = () => { const t = txt(); $("#arquivoDuvida").removeAttribute("capture"); $("#arquivoDuvida").onchange = (ev) => pegar(ev, t); $("#arquivoDuvida").click(); };
     if ($("#dRm")) $("#dRm").onclick = () => { const t = txt(); fotoDuvida = null; desenhar(t); };
@@ -2256,7 +2289,7 @@ async function resolverDuvida(pergunta, simples) {
   if (!fotoDuvida && !pergunta) { toast("Tire uma foto do exercício ou escreva sua dúvida."); return; }
   const parar = carregando(simples ? "Pensando num jeito mais fácil de explicar…" : "Lendo o exercício…");
   try {
-    const r = await chamarIA({ modo: "duvida", fotos: fotoDuvida ? [{ mime: fotoDuvida.mime, data: fotoDuvida.data }] : [], pergunta, simples });
+    const r = await chamarIA({ modo: "duvida", fotos: fotoDuvida ? [{ mime: fotoDuvida.mime, data: fotoDuvida.data }] : [], pergunta, simples, serie: estado.serie || "" });
     parar();
     const d = validarDuvida(r);
     if (!d) { toast(r.aviso || "Não consegui entender o exercício. Tente uma foto mais de perto e com boa luz.", 4500); return; }
@@ -3948,11 +3981,12 @@ function abrirAvaliarProva() {
       <p class="pequeno" style="margin-top:0">Fotografe a prova já corrigida, todas as páginas. Eu mostro o que você errou, como acertar e no que focar, e monto questões novas nos pontos fracos.</p>
       <label class="campo">Matéria (opcional)</label>
       <select id="apMat"><option value="">Descobrir pela foto</option>${mats.map((m) => `<option ${m === materia ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
+      ${campoSerie()}
       <div class="fotos" style="margin-top:10px">${fotosProva.map((f, i) => `<div class="f"><img src="${f.preview}" alt="Página ${i + 1}"><button class="x" data-rmprova="${i}">✕</button></div>`).join("")}
         ${fotosProva.length < 6 ? `<button class="f add" id="apCam">Tirar foto</button><button class="f add" id="apGal">Galeria</button>` : ""}</div>
       <div style="height:12px"></div>
       <button class="botao primario" id="apIr" ${fotosProva.length ? "" : "disabled"}>Avaliar a prova</button>`);
-    const mat = () => $("#apMat").value;
+    const mat = () => { lerSerie(); return $("#apMat").value; };
     const abrir = (cam) => { const m = mat(); const inp = $("#arquivoDuvida"); if (cam) inp.setAttribute("capture", "environment"); else inp.removeAttribute("capture"); inp.multiple = !cam; inp.onchange = (ev) => pegar(ev, m); inp.click(); };
     if ($("#apCam")) $("#apCam").onclick = () => abrir(true);
     if ($("#apGal")) $("#apGal").onclick = () => abrir(false);
@@ -3985,10 +4019,12 @@ async function analisarProva(materia) {
   if (!fotosProva.length) { toast("Tire foto da prova corrigida."); return; }
   const parar = carregando("Lendo a sua prova…");
   try {
-    const r = await chamarIA({ modo: "prova", materia, fotos: fotosProva.map((f) => ({ mime: f.mime, data: f.data })) });
+    const serie = estado.serie || "";
+    const r = await chamarIA({ modo: "prova", materia, serie, fotos: fotosProva.map((f) => ({ mime: f.mime, data: f.data })) });
     parar();
     if (r.erro) { toast(r.erro, 4500); return; }
-    const m = validarAnalise(r);
+    const m = semPerguntaDeFoto(validarAnalise(r));
+    if (m && serie) m.serie = serie;
     if (!m) { toast(r.aviso || "Não consegui ler a prova. Tente fotos mais de perto e com boa luz.", 4500); return; }
     if (materia && !m.materia) m.materia = materia;
     const novo = { ...m, id: novoId(), tarefaId: null, criado: Date.now(), melhorNota: null };
@@ -4039,7 +4075,7 @@ async function gerarMaisQuestoes(id) {
   if (!focos.length) { toast("Essa prova não tem erros para treinar."); return; }
   const parar = carregando("Montando questões novas…");
   try {
-    const r = await chamarIA({ modo: "prova_mais", materia: m.materia, focos, erros });
+    const r = await chamarIA({ modo: "prova_mais", materia: m.materia, focos, erros, serie: m.serie || estado.serie || "" });
     parar();
     if (r.erro) { toast(r.erro, 4500); return; }
     const novas = (validarMaterial({ resumo: ["x"], quiz: r.quiz }) || {}).quiz || [];
