@@ -1864,6 +1864,13 @@ function abrirConta() {
         : `<p class="pequeno">Disponível quando o app estiver publicado.</p>`}
       <button class="link" id="cdRestaurar" style="margin-top:6px">Já uso em outro celular → recuperar meus dados</button>
     </div>
+    <div style="height:10px"></div>
+
+    <div class="card">
+      <b>Conectar com a Lume</b>
+      <p class="pequeno" style="margin:4px 0 8px">A Lume (IA) passa a ver sua agenda, notas, materiais e cronograma para te ajudar a estudar. Ela só lê: não muda nada aqui.</p>
+      <div class="acoes"><button class="mini roxo" id="cfLume">${ONLINE_DE_VERDADE ? "Conectar" : "Disponível quando publicado"}</button></div>
+    </div>
     <p class="pequeno" style="text-align:center">Não guardamos e-mail nem fotos. Só o que você salva no app, ligado ao seu código. Seu responsável só vê o que você salvou se você der o código para ele.</p>
     <button class="botao fantasma" id="cfSouResp">Sou responsável: acompanhar um aluno</button>
     <button class="botao fantasma" id="cfSair" style="color:var(--vermelho)">Sair da conta neste aparelho</button>`);
@@ -1894,6 +1901,43 @@ function abrirConta() {
   if ($("#cdCopiar")) $("#cdCopiar").onclick = () => { navigator.clipboard?.writeText(contaCodigo()).then(() => toast("Código copiado"), () => toast(contaCodigo())); };
   if ($("#cdBackup")) $("#cdBackup").onclick = async () => { try { await fazerBackup(); toast("Backup feito"); re(); } catch (e) { toast(e.message, 3500); } };
   $("#cdRestaurar").onclick = abrirRestaurar;
+  $("#cfLume").onclick = () => { if (ONLINE_DE_VERDADE) abrirConectarLume(); };
+}
+
+/* ---------- conectar com a Lume (servidor MCP em api/mcp.js) ---------- */
+async function abrirConectarLume(chave) {
+  const endereco = `${location.origin}/api/mcp`;
+  let lista = [];
+  try { lista = (await rpc("estudai_conexao_lista", { p_codigo: contaCodigo() })) || []; } catch (e) {}
+  const copiar = (txt, msg) => navigator.clipboard?.writeText(txt).then(() => toast(msg), () => toast(txt, 6000));
+  abrirModal(`
+    <div class="topo"><b>Conectar com a Lume</b><button class="fechar" data-fechar>✕</button></div>
+    ${chave ? `
+      <p style="margin-top:0">Na Lume, abra <b>Conectores</b>, toque em <b>Conectar EstudAÍ</b> e cole a chave:</p>
+      <label class="campo" style="margin-top:0">Chave de conexão</label>
+      <div style="font-size:15px;font-weight:800;letter-spacing:1px;word-break:break-all;text-align:center;color:var(--roxo);margin:4px 0 8px">${esc(chave)}</div>
+      <div class="acoes" style="justify-content:center"><button class="mini roxo" id="lmCopiar">Copiar chave</button><button class="mini" id="lmEnd">Copiar endereço</button></div>
+      <p class="pequeno">A chave aparece só agora. Se perder, gere outra. Endereço: ${esc(endereco)}</p>`
+    : `
+      <p class="pequeno" style="margin-top:0">A Lume vai poder ler o que está no seu último backup: agenda, notas, materiais e cronograma. Ela não consegue mudar nem apagar nada, e você pode desconectar quando quiser.</p>
+      <button class="botao primario" id="lmGerar">Gerar chave de conexão</button>`}
+    ${lista.length ? `<p class="pequeno" style="margin-top:12px">${lista.length === 1 ? "1 conexão ativa" : `${lista.length} conexões ativas`}${lista.some((x) => x.usado) ? " · usada pela última vez " + new Date(lista.map((x) => x.usado).filter(Boolean).sort().pop()).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</p>
+      <button class="botao fantasma" id="lmDesligar" style="color:var(--vermelho)">Desconectar tudo</button>` : ""}`);
+  if ($("#lmCopiar")) $("#lmCopiar").onclick = () => copiar(chave, "Chave copiada");
+  if ($("#lmEnd")) $("#lmEnd").onclick = () => copiar(endereco, "Endereço copiado");
+  if ($("#lmGerar")) $("#lmGerar").onclick = async () => {
+    $("#lmGerar").disabled = true;
+    try {
+      await fazerBackup(); // a Lume lê o backup: garante que está em dia
+      const nova = await rpc("estudai_conexao_criar", { p_codigo: contaCodigo(), p_nome: "Lume" });
+      abrirConectarLume(nova);
+    } catch (e) { toast(e.message, 4000); $("#lmGerar").disabled = false; }
+  };
+  if ($("#lmDesligar")) $("#lmDesligar").onclick = async () => {
+    if (!confirm("Desconectar? A Lume para de ver seus estudos até você conectar de novo.")) return;
+    try { await rpc("estudai_conexao_revogar", { p_codigo: contaCodigo() }); toast("Desconectado"); abrirConectarLume(); }
+    catch (e) { toast(e.message, 3500); }
+  };
 }
 
 /* ---------- boas-vindas (primeiro uso) ---------- */

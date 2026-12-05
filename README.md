@@ -23,6 +23,7 @@ Esta primeira versão de teste não tem login nem pagamento. Os dados ficam salv
 | `api/uso.js` | Conta o uso do app (anônimo) e grava no Supabase |
 | `api/_supabase.js`, `api/_moderacao.js` | Gravação no Supabase e filtro de palavrões/links/telefone |
 | `supabase/estudai.sql` | Tabelas e painéis para colar no Supabase |
+| `api/mcp.js` | Servidor MCP: deixa a Lume ler agenda, notas, materiais e cronograma |
 | `api/_enem.js` | Busca as questões oficiais do ENEM (base pública enem.dev) |
 | `vercel.json` | Configuração da Vercel |
 | `manifest.json`, `sw.js`, `icon*.png`, `icon.svg` | Permitem instalar o app na tela inicial do celular |
@@ -105,6 +106,16 @@ Como funciona por trás:
 - **✍️ Corrigir redação:** foto (até 3 páginas) ou texto colado. Nota estilo ENEM (5 competências, 0–1000) ou da escola (0–10), com comentário e dica por competência, pontos fortes, erros de português e um trecho reescrito como exemplo (não reescreve a redação inteira). Mostra se a nota subiu desde a última (modo `redacao`).
 - **🎒 Mochila de amanhã:** checklist com as matérias do dia seguinte (pelo horário do cronograma), as entregas e provas da agenda e o que levar. Depois das 17h, aparece também em "Hoje".
 - **🏅 Conquistas:** 12 medalhas por hábitos (primeira anotação, 10 sessões de foco, gabaritar simulado...). Sem sequência de dias e sem pressão.
+
+## Conectar com a Lume (servidor MCP)
+
+O EstudAÍ tem um servidor MCP em `api/mcp.js` (endereço `https://estudaia-flame.vercel.app/api/mcp`). Com ele, a Lume ou outra IA que aceite MCP consegue **ler** os estudos do aluno.
+
+- No app: **Minha conta → Conectar com a Lume → Gerar chave de conexão**. O app faz o backup e mostra uma chave `EA…` (32 caracteres) uma única vez.
+- Na Lume: **Conectores → Conectar EstudAÍ** e colar a chave.
+- Ferramentas (todas só leitura): `agenda` (atrasadas e próximas), `notas` (boletim e quanto falta), `materiais`, `material` (resumo, flashcards e questões) e `cronograma`.
+- A IA lê o último backup. O código de recuperação não sai do celular, e "Desconectar tudo" cancela as chaves na hora.
+- Banco: `supabase/estudai_v18_mcp.sql` (tabela `estudai_conexoes` e funções `estudai_conexao_*`). Teste: `node tests/mcp.test.js`.
 
 ## O que observar no teste com os adolescentes
 

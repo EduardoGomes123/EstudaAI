@@ -37,4 +37,16 @@ async function inserir(tabela, linha) {
   }
 }
 
-module.exports = { inserir, configurado };
+// Chama uma função (rpc) do banco e devolve o resultado em JSON
+async function rpc(funcao, args) {
+  const r = await fetch(`${base()}/rest/v1/rpc/${funcao}`, {
+    method: "POST",
+    headers: { apikey: chave(), "content-type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && j.message) || `erro ${r.status}`);
+  return j;
+}
+
+module.exports = { inserir, configurado, rpc };
